@@ -69,6 +69,20 @@ export function suiviAffectations<T extends { statut: string; cree_le: string }>
   return { active, derniere: active ?? triees[0] ?? null };
 }
 
+/* ------------------------------------------------------------- paiement -- */
+
+/**
+ * Statuts d'une commande payée : `PAYEE` n'est atteignable qu'avec un paiement confirmé, et les
+ * suivants en découlent. Hors de ces statuts, une affectation exige une dérogation motivée de
+ * l'administration (`affectations.derogation_paiement`). Même liste que proposer_affectation
+ * (migration 20261203120500).
+ */
+export const STATUTS_COMMANDE_PAYEE = ['PAYEE', 'A_PRODUIRE', 'EN_PRODUCTION', 'CONTROLE_QUALITE', 'PRETE', 'EN_LIVRAISON', 'LIVREE'] as const;
+
+export function commandePayee(statut: string): boolean {
+  return (STATUTS_COMMANDE_PAYEE as readonly string[]).includes(statut);
+}
+
 /* ------------------------------------------------------------- priorité -- */
 
 export type PrioriteAffectation = 'NORMALE' | 'URGENTE';

@@ -27,6 +27,8 @@ export function PropositionAffectation({
   tarifs,
   fichiers,
   peutCouts,
+  commandePayee,
+  peutDeroger,
 }: {
   objet: ObjetAffectation;
   commandeId: string;
@@ -43,6 +45,9 @@ export function PropositionAffectation({
   tarifs: Record<string, TarifFormulaire[]>;
   fichiers: FichierProposition[];
   peutCouts: boolean;
+  /** Commande payée (statuts PAYEE → LIVREE) ; sinon, dérogation motivée de l'administration. */
+  commandePayee: boolean;
+  peutDeroger: boolean;
 }) {
   const [partenaireId, setPartenaireId] = useState('');
   const [tarifId, setTarifId] = useState('');
@@ -218,8 +223,21 @@ export function PropositionAffectation({
         </p>
       ) : null}
 
+      {!commandePayee ? (
+        peutDeroger ? (
+          <label className={`${libelle} mt-3 block`}>
+            Commande non payée — motif de la dérogation (obligatoire, tracé au journal)
+            <input name="derogation_paiement_motif" maxLength={1000} required className={champ} />
+          </label>
+        ) : (
+          <p role="alert" className="mt-3 text-xs text-amber-800">
+            Commande non payée : seule l’administration peut la confier à un atelier, avec un motif.
+          </p>
+        )
+      ) : null}
+
       <div className="mt-3">
-        <button type="submit" className={bouton} disabled={!partenaireId}>
+        <button type="submit" className={bouton} disabled={!partenaireId || (!commandePayee && !peutDeroger)}>
           Proposer
         </button>
       </div>

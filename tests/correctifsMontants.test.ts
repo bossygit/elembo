@@ -87,7 +87,7 @@ describe('migration 20261203120300 (montant calculé par la base)', () => {
   });
 
   it('l’audit retient l’instantané relu en base', () => {
-    expect(SERVICE).toContain("select('montant_fcfa, quantite_base, tarif_prix_unitaire_fcfa')");
+    expect(SERVICE).toContain("select('montant_fcfa, quantite_base, tarif_prix_unitaire_fcfa");
     expect(SERVICE).toContain('montant_fcfa: fige?.montant_fcfa ?? valide.montantFcfa');
   });
 });

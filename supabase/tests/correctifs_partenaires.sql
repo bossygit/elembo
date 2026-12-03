@@ -571,6 +571,79 @@ begin
 end $$;
 reset role;
 
+/* =========================== bloc 6 : paiement avant affectation (point 7) ==== */
+
+do $$
+declare
+  v_a uuid := current_setting('test.a')::uuid;
+  v_cmd uuid;
+  v_t uuid;
+  v_t2 uuid;
+  v_id uuid;
+  v_echec boolean;
+begin
+  v_cmd := pg_temp.commande('ELB-CORR-0601', 'EN_ATTENTE_DE_PAIEMENT');
+  insert into public.travaux_production (commande_id, etape) values (v_cmd, 'Impression') returning id into v_t;
+  insert into public.travaux_production (commande_id, etape) values (v_cmd, 'Découpe') returning id into v_t2;
+
+  -- 6.1 Commande non payée, sans dérogation : refus.
+  v_echec := false;
+  begin
+    perform pg_temp.proposer(v_cmd, v_t, v_a, false);
+  exception when others then v_echec := sqlerrm like 'Commande non payée%';
+  end;
+  if not v_echec then raise exception '6.1 : commande non payée affectée sans dérogation'; end if;
+
+  -- 6.2 Avec un motif de dérogation : acceptée, motif figé.
+  v_id := public.proposer_affectation(
+    'TACHE_PRODUCTION', v_cmd, v_t, null, v_a, null, null, 5000, 'MANUEL',
+    jsonb_build_object('tarif_motif', 'Accord ponctuel de test',
+                       'derogation_paiement_motif', 'Client institutionnel : paiement à 30 jours sur facture'),
+    '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+  if (select derogation_paiement_motif from public.affectations_production where id = v_id)
+     is distinct from 'Client institutionnel : paiement à 30 jours sur facture' then
+    raise exception '6.2 : motif de dérogation non conservé';
+  end if;
+  v_echec := false;
+  begin
+    update public.affectations_production set derogation_paiement_motif = 'Réécrit' where id = v_id;
+  exception when others then v_echec := sqlerrm like '%figée%';
+  end;
+  if not v_echec then raise exception '6.2 : motif de dérogation réécrit après coup'; end if;
+
+  -- 6.3 Motif vide : toujours refusé.
+  v_echec := false;
+  begin
+    perform public.proposer_affectation(
+      'TACHE_PRODUCTION', v_cmd, v_t2, null, v_a, null, null, 5000, 'MANUEL',
+      jsonb_build_object('tarif_motif', 'Accord ponctuel de test', 'derogation_paiement_motif', '   '),
+      '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+  exception when others then v_echec := sqlerrm like 'Commande non payée%';
+  end;
+  if not v_echec then raise exception '6.3 : dérogation à motif vide acceptée'; end if;
+
+  -- 6.4 Commande payée : aucune dérogation n'est enregistrée.
+  v_cmd := pg_temp.commande('ELB-CORR-0604', 'PAYEE');
+  insert into public.travaux_production (commande_id, etape) values (v_cmd, 'Impression') returning id into v_t;
+  v_id := public.proposer_affectation(
+    'TACHE_PRODUCTION', v_cmd, v_t, null, v_a, null, null, 5000, 'MANUEL',
+    jsonb_build_object('tarif_motif', 'Accord ponctuel de test', 'derogation_paiement_motif', 'Inutile'),
+    '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+  if (select derogation_paiement_motif from public.affectations_production where id = v_id) is not null then
+    raise exception '6.4 : dérogation enregistrée sur une commande payée';
+  end if;
+
+  -- 6.5 Commande non payée affectée par dérogation puis annulée : le travail est annulé (bloc 1).
+  perform public.transitionner_commande((select commande_id from public.affectations_production
+                                          where derogation_paiement_motif like 'Client institutionnel%'),
+                                        'ANNULEE', null, null);
+  if not exists (select 1 from public.affectations_production
+                  where derogation_paiement_motif like 'Client institutionnel%' and statut = 'ANNULEE') then
+    raise exception '6.5 : commande non payée annulée, travail toujours actif';
+  end if;
+end;
+$$;
+
 -- [blocs suivants]
 
 rollback;

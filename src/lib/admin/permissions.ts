@@ -89,6 +89,11 @@ export const MATRICE = {
   'affectations.annuler': ['admin', 'commercial', 'atelier'],
   /** Montants négociés, montant manuel ou provisoire (confidentiels, comme les tarifs). */
   'affectations.couts': ['admin', 'finance'],
+  /**
+   * Confier à un atelier le travail d'une commande NON payée, avec un motif obligatoire (décision
+   * du 03/12/2026 : paiement avant affectation, dérogation de l'administration seulement).
+   */
+  'affectations.derogation_paiement': ['admin'],
 
   'clients.voir': ['admin', 'commercial', 'finance'],
   'clients.modifier': ['admin', 'commercial'],

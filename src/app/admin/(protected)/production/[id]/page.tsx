@@ -10,7 +10,7 @@ import { aujourdhui, dateCourte, dateHeure, estUuid, fcfa, libelleEtape, taille 
 import { peut } from '@/lib/admin/permissions';
 import { STATUTS_PRODUCTION, libelleCommande, libelleProduction } from '@/lib/admin/statuts';
 import { ETAPES_GRAND_FORMAT } from '@/lib/grand-format/suivi';
-import { suiviAffectations } from '@/lib/partenaires/affectations';
+import { commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
 import { exigerAcces } from '@/server/admin/acces';
 import {
   affectationsDeCommande,
@@ -113,7 +113,8 @@ export default async function PageDossierProduction({
   const statut = libelleCommande(c.statut);
   const zones = Array.isArray(design.zones) ? (design.zones as unknown[]).map(String) : [];
   const specifications = (design.specifications ?? {}) as Record<string, unknown>;
-  const autorisee = ['PAYEE', 'A_PRODUIRE', 'EN_PRODUCTION', 'CONTROLE_QUALITE', 'PRETE', 'EN_LIVRAISON', 'LIVREE'].includes(c.statut);
+  const autorisee = commandePayee(c.statut);
+  const peutDeroger = peut(staff.role, 'affectations.derogation_paiement');
 
   return (
     <div className="print:text-[12px]">
@@ -285,6 +286,8 @@ export default async function PageDossierProduction({
                     tarifs={tarifsAffectation}
                     fichiers={fichiersAffectation.map((f) => ({ id: f.id, nom: f.nom, type_fichier: f.type_fichier }))}
                     peutCouts={peutCoutsAffectation}
+                    commandePayee={autorisee}
+                    peutDeroger={peutDeroger}
                   />
                 );
                 return (

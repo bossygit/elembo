@@ -218,3 +218,15 @@ Risque résiduel (hors audit) : la lecture directe de `partenaires` (dont l'anci
 `tarifs`) et de `travaux_production.cout_fcfa` reste ouverte à tout le personnel par l'API ; même
 traitement à prévoir.
 
+**Bloc 6 — paiement avant affectation (03/12/2026).** Migration
+`20261203120500_affectations_paiement.sql` + retour arrière : colonne figée
+`derogation_paiement_motif` ; `proposer_affectation` refuse une commande non payée sans motif.
+Serveur : permission `affectations.derogation_paiement` (admin), contrôlée avant tout accès à la
+base ; audit `AFFECTATION_DEROGATION_PAIEMENT` ; `STATUTS_COMMANDE_PAYEE` / `commandePayee`
+(même liste qu'en SQL). Formulaire : motif demandé à l'admin, règle expliquée et envoi bloqué pour
+les autres rôles, sur le dossier de production comme sur la fiche banderole.
+Tests : `tests/correctifsPaiement.test.ts` (7, dont le refus serveur pour atelier, commercial et
+finance) ; script SQL §6.1 à 6.5 — échoue sans la migration (« 6.1 : commande non payée affectée
+sans dérogation »), passe avec ; retour arrière rejoué. `tsc` OK, `vitest` 1 221 OK, 6 scripts
+SQL OK.
+

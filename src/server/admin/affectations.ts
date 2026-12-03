@@ -207,6 +207,8 @@ export type PropositionAffectation = {
   montantFcfa?: number | null;
   tarifSource: SourceTarif;
   tarifMotif?: string | null;
+  /** Commande non payée : motif de dérogation (permission `affectations.derogation_paiement`). */
+  derogationPaiementMotif?: string | null;
   instructions?: string | null;
   priorite: PrioriteAffectation;
   dateDebutPrevue?: string | null;
@@ -334,6 +336,10 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   verifierId(champs.partenaireId, 'Partenaire');
   if (!UUID.test(champs.commandeId)) throw new ErreurIntrouvable('Commande introuvable.');
   if (!staff.email) throw new ErreurMetier('E-mail du staff inconnu : proposition impossible.');
+  const derogation = champs.derogationPaiementMotif?.trim() || null;
+  if (derogation && !peut(staff.role, 'affectations.derogation_paiement')) {
+    throw new ErreurMetier('Affecter une commande non payée est réservé à l’administration.');
+  }
 
   await verifierAffectation(champs.partenaireId, null);
   // Le travail (et donc la quantité de base dérivée) est lu en base, jamais dans le formulaire.
@@ -345,6 +351,8 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   // Libellé, support, quantité et surface : décrits par la base (description_travail).
   const donnees = {
     instructions: champs.instructions?.trim() || null,
+    // La base n'en tient compte que si la commande n'est pas payée (et l'exige alors).
+    derogation_paiement_motif: derogation,
     priorite: champs.priorite,
     date_debut_prevue: champs.dateDebutPrevue ?? null,
     date_fin_prevue: champs.dateFinPrevue ?? null,
@@ -372,7 +380,7 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   // l'instantané, et non l'aperçu du serveur, que l'audit retient.
   const { data: fige, error: e1 } = await db()
     .from('affectations_production')
-    .select('montant_fcfa, quantite_base, tarif_prix_unitaire_fcfa')
+    .select('montant_fcfa, quantite_base, tarif_prix_unitaire_fcfa, derogation_paiement_motif')
     .eq('id', id)
     .maybeSingle();
   if (e1) console.error('Instantané de l’affectation non relu :', e1.message);
@@ -406,6 +414,15 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
       fichiers,
     },
   });
+  if (fige?.derogation_paiement_motif) {
+    await journaliser({
+      staff,
+      action: 'AFFECTATION_DEROGATION_PAIEMENT',
+      entite: 'affectation',
+      entiteId: id,
+      apres: { commande_id: champs.commandeId, motif: fige.derogation_paiement_motif },
+    });
+  }
   await notifierEvenementAffectation(id, 'PROPOSEE');
   return id;
 }

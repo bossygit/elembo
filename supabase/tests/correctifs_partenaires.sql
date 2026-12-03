@@ -184,6 +184,94 @@ begin
 end;
 $$;
 
+/* ================================ bloc 2 : une seule affectation par banderole ==== */
+
+-- Banderole convertie en commande payée, avec sa tâche d'impression (comme initialiserTravaux).
+create function pg_temp.banderole(p_reference text, out devis_id uuid, out commande_id uuid, out tache_id uuid)
+language plpgsql as $$
+begin
+  insert into public.devis (reference, client_id, famille, besoin, quantite)
+  values ('DEV-' || p_reference, current_setting('test.client')::uuid, 'IMPRESSION', 'Banderole de test', 2)
+  returning id into devis_id;
+  insert into public.demandes_grand_format (devis_id, usage, support, largeur_m, hauteur_m, quantite, finition, delai, prestation)
+  values (devis_id, 'EVENEMENT', 'BANDEROLE', 3, 1, 2, 'OEILLETS', 'STANDARD', 'FICHIER_PRET');
+  insert into public.commandes (reference, client_id, devis_id, statut)
+  values ('ELB-' || p_reference, current_setting('test.client')::uuid, devis_id, 'A_PRODUIRE')
+  returning id into commande_id;
+  insert into public.travaux_production (commande_id, etape) values (commande_id, 'Impression grand format')
+  returning id into tache_id;
+end;
+$$;
+
+create function pg_temp.proposer_banderole(p_devis uuid, p_cmd uuid, p_partenaire uuid)
+returns uuid language sql as $$
+  select public.proposer_affectation(
+    'BANDEROLE', p_cmd, null, p_devis, p_partenaire, null, null, 6000, 'MANUEL',
+    jsonb_build_object('libelle', 'Banderole de test', 'tarif_motif', 'Accord ponctuel de test'),
+    '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+$$;
+
+do $$
+declare
+  v_a uuid := current_setting('test.a')::uuid;
+  v_b uuid := current_setting('test.b')::uuid;
+  b record;
+  v_ban uuid;
+  v_autre uuid;
+  v_echec boolean;
+begin
+  -- 2.1 La tâche d'impression d'une banderole ne s'affecte pas comme tâche.
+  select * into b from pg_temp.banderole('CORR-0201');
+  v_echec := false;
+  begin
+    perform pg_temp.proposer(b.commande_id, b.tache_id, v_b, false);
+  exception when others then v_echec := sqlerrm like '%fiche de la banderole%';
+  end;
+  if not v_echec then raise exception '2.1 : tâche d''impression de banderole affectable comme tâche'; end if;
+
+  -- 2.2 Banderole proposée à A : une seconde voie vers B est impossible.
+  v_ban := pg_temp.proposer_banderole(b.devis_id, b.commande_id, v_a);
+  v_echec := false;
+  begin
+    perform pg_temp.proposer(b.commande_id, b.tache_id, v_b, false);
+  exception when others then v_echec := true;
+  end;
+  if not v_echec then raise exception '2.2 : double affectation de la banderole'; end if;
+
+  -- 2.3 Acceptation : la banderole ET la tâche d'impression passent à A.
+  perform public.decider_affectation(v_ban, '00000000-0000-4000-c000-0000000000a1', 'ACCEPTEE', null);
+  if (select partenaire_id from public.demandes_grand_format where devis_id = b.devis_id) is distinct from v_a
+     or (select partenaire_id from public.travaux_production where id = b.tache_id) is distinct from v_a
+     or (select interne from public.travaux_production where id = b.tache_id) then
+    raise exception '2.3 : banderole et tâche d''impression divergent après acceptation';
+  end if;
+
+  -- 2.4 Annulation de la banderole : la tâche d'impression perd aussi l'atelier.
+  perform public.annuler_affectation(v_ban, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test de réaffectation');
+  if (select partenaire_id from public.travaux_production where id = b.tache_id) is not null then
+    raise exception '2.4 : la tâche d''impression garde l''atelier après annulation';
+  end if;
+
+  -- 2.5 Annuler la tâche d'impression annule la banderole ; la terminer est refusé pendant
+  --     qu'une proposition de banderole attend.
+  v_ban := pg_temp.proposer_banderole(b.devis_id, b.commande_id, v_b);
+  v_echec := false;
+  begin
+    update public.travaux_production set statut = 'TERMINE' where id = b.tache_id;
+  exception when others then v_echec := sqlerrm like '%attend la réponse%';
+  end;
+  if not v_echec then raise exception '2.5 : tâche d''impression terminée malgré une banderole en attente'; end if;
+  update public.travaux_production set statut = 'ANNULE' where id = b.tache_id;
+  if pg_temp.statut(v_ban) <> 'ANNULEE' then
+    raise exception '2.5 : tâche d''impression annulée, banderole encore %', pg_temp.statut(v_ban);
+  end if;
+
+  -- 2.6 Les autres tâches d'une commande de banderole restent affectables (pose, découpe…).
+  insert into public.travaux_production (commande_id, etape) values (b.commande_id, 'Pose') returning id into v_autre;
+  perform pg_temp.proposer(b.commande_id, v_autre, v_b, false);
+end;
+$$;
+
 -- [blocs suivants]
 
 rollback;

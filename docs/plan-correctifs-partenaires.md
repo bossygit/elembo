@@ -158,3 +158,15 @@ travaux ») et passe avec ; retour arrière rejoué puis migration réappliquée
 `tsc` OK, `vitest` 1 172 OK, 6 scripts SQL OK.
 Risque résiduel : une affectation acceptée d'une commande déjà livrée puis remboursée reste
 `ACCEPTEE` (choix assumé : travail fait) ; le staff la clôture ou l'annule.
+
+**Bloc 2 — une seule affectation par banderole (03/12/2026).** Migration
+`20261203120100_affectations_banderole_unique.sql` + retour arrière : `banderole_de_tache()`,
+verrou de la commande et refus de la double voie dans `proposer_affectation`, tâche d'impression
+synchronisée avec la banderole (acceptation, annulation), gardes de tâche du bloc 1 étendues à la
+banderole. Dossier de production : renvoi vers la fiche banderole et suivi de son affectation.
+Tests : `tests/correctifsBanderole.test.ts` (10) ; script SQL §2.1 à 2.6 — échoue sans la
+migration (« 2.1 : tâche d'impression de banderole affectable comme tâche »), passe avec ; retour
+arrière rejoué. `tsc` OK, `vitest` 1 181 OK, 6 scripts SQL OK.
+Changement de comportement : l'impression d'une banderole se propose depuis sa fiche, ouverte à
+admin, commercial et finance (`grand_format.voir`) ; le rôle `atelier` ne la propose plus depuis
+le dossier de production (conforme à la matrice : l'imprimeur d'une banderole relève du chiffrage).

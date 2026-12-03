@@ -9,6 +9,7 @@ import { Badge, Carte, Definitions, EnTete, Flash, Vide, bouton, champ, libelle,
 import { aujourdhui, dateCourte, dateHeure, estUuid, fcfa, libelleEtape, taille } from '@/lib/admin/format';
 import { peut } from '@/lib/admin/permissions';
 import { STATUTS_PRODUCTION, libelleCommande, libelleProduction } from '@/lib/admin/statuts';
+import { ETAPES_GRAND_FORMAT } from '@/lib/grand-format/suivi';
 import { suiviAffectations } from '@/lib/partenaires/affectations';
 import { exigerAcces } from '@/server/admin/acces';
 import {
@@ -255,7 +256,12 @@ export default async function PageDossierProduction({
               {c.travaux.map((t) => {
                 const s = libelleProduction(t.statut);
                 const retard = t.date_prevue && t.date_prevue < jour && ['A_FAIRE', 'EN_COURS', 'BLOQUE'].includes(t.statut);
-                const suivi = suiviAffectations(affectations.filter((a) => a.tache_id === t.id));
+                // Impression d'une banderole : elle s'affecte depuis la fiche banderole (une seule
+                // affectation par tirage, migration 20261203120100) ; son suivi s'affiche ici.
+                const banderole = t.etape === ETAPES_GRAND_FORMAT.impression && c.devis_id ? c.devis_id : null;
+                const suivi = suiviAffectations(
+                  affectations.filter((a) => a.tache_id === t.id || (banderole !== null && a.devis_id === banderole)),
+                );
                 const tacheCloturee = t.statut === 'TERMINE' || t.statut === 'ANNULE';
                 const formulaire = (
                   <PropositionAffectation
@@ -296,7 +302,15 @@ export default async function PageDossierProduction({
                         cloture={tacheCloturee}
                       />
                     ) : null}
-                    {suivi.active || tacheCloturee || !peutAffecter ? null : suivi.derniere?.statut === 'TERMINEE' ? (
+                    {suivi.active || tacheCloturee || !peutAffecter ? null : banderole ? (
+                      <p className="mt-2 text-xs text-neutral-600 print:hidden">
+                        Impression de banderole : proposez-la à un atelier depuis la{' '}
+                        <Link href={`/admin/banderoles/${banderole}#production`} className="font-medium underline">
+                          fiche de la banderole
+                        </Link>
+                        .
+                      </p>
+                    ) : suivi.derniere?.statut === 'TERMINEE' ? (
                       <details className="mt-2 print:hidden">
                         <summary className="cursor-pointer text-xs font-medium text-neutral-600">Proposer à nouveau à un atelier</summary>
                         {formulaire}

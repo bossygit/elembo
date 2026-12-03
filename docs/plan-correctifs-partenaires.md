@@ -1,0 +1,143 @@
+# Elembo Partners — correctifs avant les premières commandes réelles
+
+**Statut : plan validé le 3 décembre 2026, exécuté bloc par bloc sur `fix/partenaires-bloquants`.**
+Origine : audit de sécurité et de cohérence métier du 2 décembre 2026 (commit `0ef55d0` de `main`).
+Références : `docs/elembo-partners.md` (Lot 1), `docs/plan-lot-2.md` (Lot 2, affectations).
+
+---
+
+## 1. Objectif
+
+Corriger, avant de confier une commande réelle à un imprimeur, les défauts qui peuvent provoquer
+une perte financière ou un conflit de production :
+
+| Priorité | Bloc | Défaut de l'audit | Objectif |
+|---|---|---|---|
+| P0 | 1 | Annulation sans effet sur les affectations | Commande, tâche et affectation restent synchronisées |
+| P0 | 2 | Double affectation d'une banderole | Une seule affectation active par travail physique |
+| P0 | 3 | Quantités falsifiables | Le travail décrit et la quantité viennent de la base |
+| P0 | 4 | Mode de calcul ignoré | Forfait, m², ml, pièce, lot, heure respectés ; la base calcule le montant |
+| P0 | 5 | Tarifs envoyés aux rôles non autorisés | Aucun prix négocié hors admin / finance / responsable d'atelier |
+| P1 | 6 | Commande non payée affectable (point 7) | Paiement exigé, dérogation admin motivée et tracée |
+| P1 | 7 | Purge d'un brouillon actif (point 10) | L'inactivité tient compte de toute l'activité du dossier |
+
+Le point 9 de l'audit (montants lisibles par l'API) est traité dans le bloc 5 (confidentialité)
+et dans le bloc 4 (prix unitaire réellement appliqué dans l'instantané).
+
+## 2. Décision métier — point 7 (3 décembre 2026)
+
+- **Par défaut** : une commande doit être payée (`PAYEE`, `A_PRODUIRE`, `EN_PRODUCTION`,
+  `CONTROLE_QUALITE`, `PRETE`, `EN_LIVRAISON`, `LIVREE`) pour être affectée à un atelier. Le statut
+  `PAYEE` n'est atteignable qu'avec un paiement confirmé (trigger existant) : c'est un critère fiable.
+- **Exception** : un administrateur disposant de la permission `affectations.derogation_paiement`
+  peut affecter une commande non payée, avec un **motif obligatoire**, conservé dans l'instantané
+  de l'affectation (immuable) et dans le journal d'audit.
+
+## 3. Règles de travail
+
+- Branche dédiée `fix/partenaires-bloquants`, **un commit par bloc** : chaque bloc se retire seul
+  par `git revert`.
+- **Une migration par bloc**, avec son script de retour arrière dans `supabase/rollbacks/`. Une
+  migration qui remplace une fonction déjà modifiée par un bloc précédent repart de la version de
+  ce bloc ; son retour arrière restaure cette version.
+- Chaque bloc ajoute :
+  - des tests unitaires (Vitest) des règles pures et des contrôles serveur ;
+  - des assertions SQL dans `supabase/tests/correctifs_partenaires.sql` (base réelle, `ROLLBACK`
+    final), avec deux ateliers A et B, les rôles d'atelier `RESPONSABLE`, `PRODUCTION`, `LECTURE`
+    et les rôles staff `admin`, `atelier`, `commercial`, `finance` ;
+  - des tests négatifs (refus attendus) pour chaque rôle concerné.
+- Validation de chaque bloc **avant** le suivant : `npx tsc --noEmit`, `npx vitest run`, migration
+  appliquée sur la base **locale**, `supabase/tests/*.sql` exécutés, retour arrière rejoué puis
+  migration réappliquée.
+- **Interdit** sur ce chantier : toute action sur staging ou production (migration distante,
+  déploiement, données), tout `push`. Ces étapes attendent une validation explicite.
+
+## 4. Blocs
+
+### Bloc 1 — Annulation (P0)
+
+Règles :
+
+1. Commande → `ANNULEE` : toute affectation `PROPOSEE` ou `ACCEPTEE` de la commande passe à
+   `ANNULEE` (motif « Commande annulée »), dans la même transaction.
+2. Commande → `REMBOURSEMENT_A_TRAITER` : les propositions `PROPOSEE` sont annulées ; une
+   affectation `ACCEPTEE` est conservée (le travail peut être fait ou livré) et signalée au staff.
+3. Tâche → `ANNULE` : son affectation active est annulée (motif « Tâche annulée »).
+4. Tâche → `TERMINE` refusée tant qu'une proposition attend la réponse de l'atelier.
+5. `terminer_affectation` refuse une commande annulée (défense en profondeur).
+6. L'atelier reçoit l'e-mail d'annulation (file `notifications`, comme une annulation staff).
+
+SQL : triggers `after update of statut` sur `commandes` et `travaux_production`, garde
+`before update of statut` sur `travaux_production`, `terminer_affectation` remplacée.
+Serveur : les actions « statut de commande » et « modifier une tâche » notifient les affectations
+annulées par la base.
+
+### Bloc 2 — Une seule affectation par banderole (P0)
+
+Une banderole convertie a deux voies d'affectation : l'objet `BANDEROLE` et la tâche « Impression
+grand format » de sa commande. Règles :
+
+1. Sur une commande issue d'une banderole, la tâche « Impression grand format » **ne s'affecte
+   pas comme tâche** : elle s'affecte depuis la fiche banderole (qui porte support et surface).
+2. Une proposition verrouille la commande (`for update`) : deux propositions simultanées sur la
+   même commande sont sérialisées.
+3. À l'acceptation d'une banderole, la tâche « Impression grand format » reçoit aussi l'atelier
+   (et le perd à l'annulation), pour que production, coûts et filtres voient le même imprimeur.
+
+UI : le dossier de production n'affiche pas le formulaire sur cette tâche et renvoie vers la fiche.
+
+### Bloc 3 — Description et quantité venant de la base (P0)
+
+1. Nouvelle fonction `description_travail(objet, commande, tâche, banderole)` : support, quantité,
+   surface et libellé **lus en base** (banderole : `demandes_grand_format` ; tâche : étape et
+   pièces de la commande). `proposer_affectation` l'utilise et **ignore** ces champs du formulaire.
+2. Quantité de base dérivée du travail selon le mode du tarif (bloc 4). Une quantité différente
+   (ou non dérivable) exige la permission `affectations.couts` **et** un motif ; la base exige le
+   motif dans ce cas.
+
+### Bloc 4 — Modes de calcul et montant calculé par la base (P0)
+
+| Mode | Quantité de base dérivée | Montant |
+|---|---|---|
+| `AU_M2` | surface totale (m²) | prix du palier (quantité arrondie au supérieur) × surface, à la centaine supérieure |
+| `A_LA_PIECE` | nombre de pièces | prix × pièces, à la centaine supérieure |
+| `FORFAIT` | 1 | prix (jamais multiplié) |
+| `AU_METRE_LINEAIRE`, `PAR_LOT`, `A_L_HEURE` | non dérivable : saisie `affectations.couts` + motif | prix × quantité (lots arrondis au supérieur), à la centaine supérieure |
+
+La base calcule elle-même montant et prix unitaire (`montant_tarif`) pour un tarif validé ; le
+serveur ne sert plus qu'à l'aperçu. L'instantané garde le **prix unitaire réellement appliqué**
+(palier compris).
+
+### Bloc 5 — Confidentialité des tarifs et des montants (P0 + point 9)
+
+1. Le formulaire de proposition ne reçoit les prix et paliers que si le rôle a `affectations.couts`
+   (sinon : identifiant, nom, version, mode). Aucun « montant calculé » affiché sans cette permission.
+2. RLS : lecture directe de `affectations_production` réservée à admin et finance (le back-office
+   lit par `service_role`, inchangé).
+3. Portail : `mes_affectations()` et `mon_affectation()` masquent aussi le prix unitaire hors
+   `RESPONSABLE`.
+
+### Bloc 6 — Paiement avant affectation (P1, point 7)
+
+`proposer_affectation` refuse une commande non payée, sauf motif de dérogation transmis ; colonne
+`derogation_paiement_motif` (figée). Le serveur n'envoie ce motif que pour un rôle disposant de
+`affectations.derogation_paiement` (admin) et journalise `AFFECTATION_DEROGATION_PAIEMENT`.
+
+### Bloc 7 — Purge des brouillons (P1, point 10)
+
+`derniere_activite_partenaire()` : la plus récente des modifications de la fiche, des machines,
+capacités, services, tarifs, fichiers, disponibilités, comptes et des connexions de ses membres.
+`brouillons_abandonnes()` et `archiver_brouillon()` (revérification au moment d'archiver)
+l'utilisent.
+
+## 5. Hors périmètre de ce chantier
+
+Points faibles de l'audit non traités ici (à planifier) : montant nul en montant négocié, partage
+de fichiers non atomique, garde de suspension fondée sur le formulaire, identité modifiable après
+validation, réactivation d'un membre désactivé par Smart Vision, validation de tarif à date
+future, envois de fichiers non confirmés, robustesse du cron quotidien, contrôle de version à la
+validation d'un tarif (point 6 de l'audit).
+
+## 6. Suivi d'exécution
+
+(Complété à la fin de chaque bloc : commit, fichiers, tests exécutés, risques résiduels.)

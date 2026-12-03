@@ -14,6 +14,7 @@ import { suiviAffectations } from '@/lib/partenaires/affectations';
 import { exigerAcces } from '@/server/admin/acces';
 import {
   affectationsDeCommande,
+  decrireTravail,
   fichiersPartageables,
   partenairesAffectables,
   tarifsParPartenaire,
@@ -94,7 +95,12 @@ export default async function PageDossierProduction({
     fichiersPartageables(id),
   ]);
   if (!dossier) notFound();
-  const tarifsAffectation = await tarifsParPartenaire(partenaires);
+  const [tarifsAffectation, descriptions] = await Promise.all([
+    tarifsParPartenaire(partenaires),
+    // Travail tel que la base le décrit (quantité de base dérivée), pour l'aperçu du formulaire.
+    Promise.all(dossier.commande.travaux.map(async (t) => [t.id, await decrireTravail('TACHE_PRODUCTION', id, t.id, null)] as const)),
+  ]);
+  const travailDe = new Map(descriptions);
 
   const { commande: c, fichiers } = dossier;
   const contact = c.contact_snapshot as Record<string, unknown>;
@@ -268,7 +274,11 @@ export default async function PageDossierProduction({
                     objet="TACHE_PRODUCTION"
                     commandeId={c.id}
                     tacheId={t.id}
-                    libelle={`${libelleEtape(t.etape)} — ${c.reference}`}
+                    libelle={travailDe.get(t.id)?.libelle ?? `${libelleEtape(t.etape)} — ${c.reference}`}
+                    support={travailDe.get(t.id)?.support ?? null}
+                    quantite={travailDe.get(t.id)?.quantite ?? null}
+                    unite={travailDe.get(t.id)?.unite ?? null}
+                    surfaceM2={travailDe.get(t.id)?.surfaceM2 ?? null}
                     dateFinPrevue={t.date_prevue}
                     suite={`/admin/production/${c.id}`}
                     partenaires={partenaires.map((p) => ({ id: p.id, nom: p.nom }))}

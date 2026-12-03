@@ -8,7 +8,19 @@
  * et actif, tarif en vigueur, instantané immuable, une seule affectation active par travail.
  */
 
-import { dateLimiteValide, calculerMontant, estPrioriteAffectation, tarifsAffectables, type ObjetAffectation, type PrioriteAffectation, type SourceTarif, type TarifAffectation } from '@/lib/partenaires/affectations';
+import { peut } from '@/lib/admin/permissions';
+import {
+  calculerMontant,
+  dateLimiteValide,
+  estPrioriteAffectation,
+  quantiteDeBase,
+  tarifsAffectables,
+  type ObjetAffectation,
+  type PrioriteAffectation,
+  type SourceTarif,
+  type TarifAffectation,
+  type TravailAffecte,
+} from '@/lib/partenaires/affectations';
 import { notifierEvenementAffectation } from '@/server/affectations/notifications';
 import type { Staff } from './acces';
 import { journaliser } from './audit';
@@ -188,11 +200,6 @@ export type PropositionAffectation = {
   montantFcfa?: number | null;
   tarifSource: SourceTarif;
   tarifMotif?: string | null;
-  libelle: string;
-  support?: string | null;
-  quantite?: number | null;
-  unite?: string | null;
-  surfaceM2?: number | null;
   instructions?: string | null;
   priorite: PrioriteAffectation;
   dateDebutPrevue?: string | null;
@@ -200,6 +207,35 @@ export type PropositionAffectation = {
   dateLimiteReponse?: string | null;
   fichiers?: string[];
 };
+
+/** Travail tel que la base le décrit (libellé, support, quantité, surface) : jamais le formulaire. */
+export type DescriptionTravail = TravailAffecte & {
+  libelle: string;
+  support: string | null;
+  unite: string | null;
+};
+
+export async function decrireTravail(
+  objet: ObjetAffectation,
+  commandeId: string,
+  tacheId: string | null,
+  devisId: string | null,
+): Promise<DescriptionTravail | null> {
+  verifierId(commandeId, 'Commande');
+  const { data, error } = await db()
+    .rpc('description_travail', { p_objet: objet, p_commande_id: commandeId, p_tache_id: tacheId, p_devis_id: devisId })
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const d = data as { libelle: string; support: string | null; quantite: number | null; unite: string | null; surface_m2: number | string | null };
+  return {
+    libelle: d.libelle,
+    support: d.support,
+    unite: d.unite,
+    quantite: d.quantite,
+    surfaceM2: d.surface_m2 === null ? null : Number(d.surface_m2),
+  };
+}
 
 export type PropositionValidee = {
   montantFcfa: number;
@@ -211,14 +247,16 @@ export type PropositionValidee = {
 /**
  * Valide la saisie et calcule le montant à partir du tarif. Ne touche pas à la base.
  * Exporté pour les tests et pour l'aperçu du formulaire.
+ *
+ * Quantité de base d'un tarif validé : celle que le mode tire du travail décrit par la base
+ * (`quantiteDeBase`). En saisir une autre — ou en saisir une quand le mode n'en dérive aucune —
+ * exige la permission `affectations.couts` et un motif (la base exige aussi le motif).
  */
 export function validerProposition(
   champs: PropositionAffectation,
   tarifs: readonly TarifAffectation[],
+  contexte: { travail: TravailAffecte; peutCouts: boolean },
 ): PropositionValidee {
-  if (!champs.libelle || champs.libelle.trim().length < 2 || champs.libelle.trim().length > 200) {
-    throw new ErreurMetier('Le libellé de l’affectation doit contenir entre 2 et 200 caractères.');
-  }
   if (!estPrioriteAffectation(champs.priorite)) throw new ErreurMetier('Priorité inconnue.');
   if (!dateLimiteValide(champs.dateLimiteReponse)) {
     throw new ErreurMetier('La date limite de réponse doit être au moins une heure dans le futur.');
@@ -236,12 +274,28 @@ export function validerProposition(
     const tarif = tarifs.find((t) => t.id === champs.tarifId);
     if (!tarif) throw new ErreurMetier('Ce tarif n’est plus validé ou n’est plus en vigueur.');
     if (champs.tarifSource !== 'TARIF_VALIDE') throw new ErreurMetier('Un tarif validé impose la source « tarif validé ».');
-    if (champs.quantiteBase === null || champs.quantiteBase === undefined || champs.quantiteBase <= 0) {
-      throw new ErreurMetier('La quantité de base est nécessaire pour appliquer le tarif.');
+    const derivee = quantiteDeBase(tarif.modeCalcul, contexte.travail);
+    const saisie = champs.quantiteBase ?? null;
+    if (saisie !== null && (!Number.isFinite(saisie) || saisie <= 0)) {
+      throw new ErreurMetier('La quantité de base doit être strictement positive.');
     }
-    const calcul = calculerMontant(tarif, champs.quantiteBase);
+    if (saisie !== null && saisie !== derivee) {
+      if (!contexte.peutCouts) {
+        throw new ErreurMetier('Saisir une quantité de base différente de celle du travail demande la permission « coûts ».');
+      }
+      if (!champs.tarifMotif?.trim()) throw new ErreurMetier('Indiquez le motif de la quantité de base saisie.');
+    }
+    const quantite = saisie ?? derivee;
+    if (quantite === null) {
+      throw new ErreurMetier(
+        contexte.peutCouts
+          ? 'Ce tarif ne tire aucune quantité du travail : saisissez la quantité de base et son motif.'
+          : 'Ce tarif demande une quantité saisie par un rôle autorisé aux coûts (administration ou finance).',
+      );
+    }
+    const calcul = calculerMontant(tarif, quantite);
     if (calcul.type === 'ERREUR') throw new ErreurMetier(calcul.motif);
-    return { montantFcfa: calcul.montantFcfa, quantiteBase: champs.quantiteBase, tarifId: tarif.id, tarifSource: 'TARIF_VALIDE' };
+    return { montantFcfa: calcul.montantFcfa, quantiteBase: quantite, tarifId: tarif.id, tarifSource: 'TARIF_VALIDE' };
   }
 
   if (champs.tarifSource === 'TARIF_VALIDE') throw new ErreurMetier('Aucun tarif validé sélectionné.');
@@ -275,16 +329,14 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   if (!staff.email) throw new ErreurMetier('E-mail du staff inconnu : proposition impossible.');
 
   await verifierAffectation(champs.partenaireId, null);
+  // Le travail (et donc la quantité de base dérivée) est lu en base, jamais dans le formulaire.
+  const travail = await decrireTravail(champs.objet, champs.commandeId, champs.tacheId ?? null, champs.devisId ?? null);
+  if (!travail) throw new ErreurIntrouvable('Travail introuvable pour cette commande.');
   const tarifs = champs.tarifId ? await tarifsPartenaireAffectables(champs.partenaireId) : [];
-  const valide = validerProposition(champs, tarifs);
+  const valide = validerProposition(champs, tarifs, { travail, peutCouts: peut(staff.role, 'affectations.couts') });
 
+  // Libellé, support, quantité et surface : décrits par la base (description_travail).
   const donnees = {
-    libelle: champs.libelle.trim(),
-    support: champs.support ?? null,
-    quantite: champs.quantite ?? null,
-    unite: champs.unite ?? null,
-    surface_m2: champs.surfaceM2 ?? null,
-    details: {},
     instructions: champs.instructions?.trim() || null,
     priorite: champs.priorite,
     date_debut_prevue: champs.dateDebutPrevue ?? null,

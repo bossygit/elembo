@@ -146,6 +146,23 @@ export function tarifsAffectables(
   });
 }
 
+/** Ce que la base sait du travail proposé (`description_travail`, migration 20261203120200). */
+export type TravailAffecte = { quantite: number | null; surfaceM2: number | null };
+
+/**
+ * Quantité de base qu'un mode de calcul tire du travail : surface pour `AU_M2`, pièces pour
+ * `A_LA_PIECE`, 1 pour `FORFAIT`. `null` = non dérivable (mètre linéaire, lot, heure, ou donnée
+ * absente) : la quantité doit alors être saisie, motivée, par un rôle autorisé aux coûts.
+ * Même règle que `public.quantite_base_derivee`.
+ */
+export function quantiteDeBase(modeCalcul: string, travail: TravailAffecte): number | null {
+  const positive = (n: number | null) => (n !== null && Number.isFinite(n) && n > 0 ? n : null);
+  if (modeCalcul === 'AU_M2') return positive(travail.surfaceM2);
+  if (modeCalcul === 'A_LA_PIECE') return positive(travail.quantite);
+  if (modeCalcul === 'FORFAIT') return 1;
+  return null;
+}
+
 export type ResultatMontant =
   | { type: 'MONTANT'; montantFcfa: number; prixUnitaireFcfa: number; quantitePalier: number }
   | { type: 'ERREUR'; motif: string };

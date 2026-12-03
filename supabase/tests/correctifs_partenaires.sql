@@ -272,6 +272,102 @@ begin
 end;
 $$;
 
+/* ======================= bloc 3 : travail et quantité décrits par la base ==== */
+
+-- Tarifs validés de A, un par mode (réutilisés par les blocs suivants).
+do $$
+declare
+  v_a uuid := current_setting('test.a')::uuid;
+  v_t uuid;
+  m record;
+begin
+  for m in select * from (values
+    ('m2', 'AU_M2', 2000), ('piece', 'A_LA_PIECE', 1500), ('forfait', 'FORFAIT', 50000),
+    ('lot', 'PAR_LOT', 10000), ('ml', 'AU_METRE_LINEAIRE', 300)) as x(cle, mode, prix)
+  loop
+    v_t := public.proposer_tarif_partenaire(
+      v_a, null, 'SMART_VISION', '00000000-0000-4000-c000-00000000ad01',
+      jsonb_build_object('nom', 'Tarif ' || m.cle, 'mode_calcul', m.mode, 'prix_fcfa', m.prix), '[]'::jsonb);
+    perform public.valider_tarif_partenaire(v_t, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', current_date, null);
+    perform set_config('test.tarif_' || m.cle, v_t::text, true);
+  end loop;
+end;
+$$;
+
+-- Proposition d'une banderole avec un tarif validé (montant fourni par l'appelant).
+create function pg_temp.proposer_tarif(p_objet text, p_cmd uuid, p_tache uuid, p_devis uuid, p_tarif text,
+                                       p_base numeric, p_montant integer, p_donnees jsonb)
+returns uuid language sql as $$
+  select public.proposer_affectation(
+    p_objet, p_cmd, p_tache, p_devis, current_setting('test.a')::uuid,
+    current_setting('test.tarif_' || p_tarif)::uuid, p_base, p_montant, 'TARIF_VALIDE', p_donnees,
+    '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+$$;
+
+do $$
+declare
+  b record;
+  r record;
+  v_id uuid;
+  v_cmd uuid;
+  v_t uuid;
+  v_echec boolean;
+begin
+  -- 3.1 Description falsifiée ignorée : la base décrit la banderole (3 × 1 m × 2 = 6 m²).
+  select * into b from pg_temp.banderole('CORR-0301');
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'm2', 6, 12000,
+    jsonb_build_object('libelle', 'Faux libellé', 'support', 'BACHE', 'quantite', 99, 'surface_m2', 600));
+  select * into r from public.affectations_production where id = v_id;
+  if r.support <> 'BANDEROLE' or r.surface_m2 <> 6 or r.quantite <> 2 or r.unite <> 'PIECE'
+     or r.libelle not like 'Impression %DEV-CORR-0301' or (r.details ->> 'largeur_m')::numeric <> 3 then
+    raise exception '3.1 : description reprise du formulaire (% / % / % / %)', r.support, r.surface_m2, r.quantite, r.libelle;
+  end if;
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+
+  -- 3.2 Quantité gonflée sans motif refusée ; motivée, elle passe (le serveur exige « coûts »).
+  v_echec := false;
+  begin
+    perform pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'm2', 600, 1200000, '{}'::jsonb);
+  exception when others then v_echec := sqlerrm like '%un motif est obligatoire%';
+  end;
+  if not v_echec then raise exception '3.2 : quantité de base gonflée acceptée sans motif'; end if;
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'm2', 7, 14000,
+    jsonb_build_object('tarif_motif', 'Fond perdu ajouté à la demande du client'));
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+
+  -- 3.3 Quantité dérivée selon le mode : pièces (2), forfait (1) ; lot non dérivable → motif.
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'piece', 2, 3000, '{}'::jsonb);
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'forfait', 1, 50000, '{}'::jsonb);
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+  v_echec := false;
+  begin
+    perform pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'lot', 1, 10000, '{}'::jsonb);
+  exception when others then v_echec := sqlerrm like '%un motif est obligatoire%';
+  end;
+  if not v_echec then raise exception '3.3 : mode par lot sans quantité motivée accepté'; end if;
+
+  -- 3.4 Tâche d'une autre commande : travail introuvable.
+  v_cmd := pg_temp.commande('ELB-CORR-0304', 'A_PRODUIRE');
+  insert into public.travaux_production (commande_id, etape) values (v_cmd, 'Impression') returning id into v_t;
+  v_echec := false;
+  begin
+    perform pg_temp.proposer(b.commande_id, v_t, current_setting('test.a')::uuid, false);
+  exception when others then v_echec := sqlerrm like '%Travail introuvable%';
+  end;
+  if not v_echec then raise exception '3.4 : tâche d''une autre commande acceptée'; end if;
+
+  -- 3.5 Tâche d'une commande ordinaire : pièces = somme des lignes, aucune surface.
+  insert into public.lignes_commande (commande_id, designation, quantite, prix_unitaire_fcfa, total_ligne_fcfa) values
+    (v_cmd, 'T-shirt M', 10, 5000, 50000), (v_cmd, 'T-shirt L', 5, 5000, 25000);
+  v_id := pg_temp.proposer_tarif('TACHE_PRODUCTION', v_cmd, v_t, null, 'piece', 15, 22500, '{}'::jsonb);
+  select * into r from public.affectations_production where id = v_id;
+  if r.quantite <> 15 or r.surface_m2 is not null or r.libelle <> 'Impression — ELB-CORR-0304' then
+    raise exception '3.5 : tâche mal décrite (% / % / %)', r.quantite, r.surface_m2, r.libelle;
+  end if;
+end;
+$$;
+
 -- [blocs suivants]
 
 rollback;

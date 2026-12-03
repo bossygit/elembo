@@ -170,3 +170,20 @@ arrière rejoué. `tsc` OK, `vitest` 1 181 OK, 6 scripts SQL OK.
 Changement de comportement : l'impression d'une banderole se propose depuis sa fiche, ouverte à
 admin, commercial et finance (`grand_format.voir`) ; le rôle `atelier` ne la propose plus depuis
 le dossier de production (conforme à la matrice : l'imprimeur d'une banderole relève du chiffrage).
+
+**Bloc 3 — travail et quantité décrits par la base (03/12/2026).** Migration
+`20261203120200_affectations_description_travail.sql` + retour arrière : `description_travail()`,
+`quantite_base_derivee()`, `proposer_affectation` qui ignore la description du formulaire et
+exige un motif pour toute quantité de base non dérivée. Serveur : `decrireTravail`,
+`quantiteDeBase` (même règle qu'en SQL), `validerProposition` réserve la saisie d'une quantité à
+`affectations.couts` ; l'action ne lit plus libellé, support, quantité ni surface ; le formulaire
+affiche la quantité tirée du travail et ne la rend modifiable qu'avec « coûts » (motif exigé).
+Tests : `tests/correctifsQuantites.test.ts` (9), `tests/affectationsService.test.ts` réécrit (13,
+dont les refus pour un rôle sans « coûts ») ; script SQL §3.1 à 3.5 — échoue sans la migration
+(« 3.1 : description reprise du formulaire (BACHE / 600 / 99 / Faux libellé) »), passe avec ;
+retour arrière rejoué. `supabase/tests/affectations.sql` : motif ajouté aux deux propositions
+dont la quantité au m² est saisie sur une tâche sans surface (règle nouvelle, assertions
+inchangées). `tsc` OK, `vitest` 1 197 OK, 6 scripts SQL OK.
+Changement de comportement : sur une tâche sans surface en base (textile, objets), un tarif au m²
+ne s'applique plus qu'avec une quantité saisie et motivée par admin ou finance.
+

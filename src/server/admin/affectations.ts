@@ -361,6 +361,14 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   });
   if (error) traduire(error);
   const id = data as string;
+  // Montant et prix unitaire figés par la base (montant_tarif, migration 20261203120300) : c'est
+  // l'instantané, et non l'aperçu du serveur, que l'audit retient.
+  const { data: fige, error: e1 } = await db()
+    .from('affectations_production')
+    .select('montant_fcfa, quantite_base, tarif_prix_unitaire_fcfa')
+    .eq('id', id)
+    .maybeSingle();
+  if (e1) console.error('Instantané de l’affectation non relu :', e1.message);
 
   const fichiers = (champs.fichiers ?? []).filter((f) => UUID.test(f));
   if (fichiers.length) {
@@ -383,7 +391,9 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
       tache_id: champs.tacheId ?? null,
       devis_id: champs.devisId ?? null,
       partenaire_id: champs.partenaireId,
-      montant_fcfa: valide.montantFcfa,
+      montant_fcfa: fige?.montant_fcfa ?? valide.montantFcfa,
+      quantite_base: fige?.quantite_base ?? valide.quantiteBase,
+      prix_unitaire_fcfa: fige?.tarif_prix_unitaire_fcfa ?? null,
       tarif_id: valide.tarifId,
       tarif_source: valide.tarifSource,
       fichiers,

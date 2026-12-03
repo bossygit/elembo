@@ -187,3 +187,19 @@ inchangées). `tsc` OK, `vitest` 1 197 OK, 6 scripts SQL OK.
 Changement de comportement : sur une tâche sans surface en base (textile, objets), un tarif au m²
 ne s'applique plus qu'avec une quantité saisie et motivée par admin ou finance.
 
+**Bloc 4 — mode de calcul et montant calculé par la base (03/12/2026).** Migration
+`20261203120300_affectations_montant_tarif.sql` + retour arrière : `montant_tarif()` (paliers,
+forfait, lots, arrondi exact) ; `proposer_affectation` fige ce montant et le prix unitaire
+appliqué en ignorant celui de l'appelant pour un tarif validé. TypeScript : `calculerMontant`
+tient compte du mode et arrondit au centime avant la centaine (même formule qu'en SQL) ; l'audit
+de la proposition retient l'instantané relu en base.
+Constat en cours de route : l'ancien arrondi (`Math.ceil(prix × q / 100)`) surfacturait 100 FCFA
+sur certains produits flottants (ex. 1 500 × 2,2 = 3 300,000…05 → 3 400) ; 37 cas sur une grille
+courante de prix et de surfaces.
+Tests : `tests/correctifsMontants.test.ts` (10), `tests/partenairesAffectations.test.ts` adapté
+(mode de calcul passé au calcul) ; script SQL §4.1 à 4.6 — échoue sans la migration (« 4.1 :
+forfait mal calculé (300000) »), passe avec ; retour arrière rejoué. `tsc` OK, `vitest` 1 207 OK,
+6 scripts SQL OK.
+Risque résiduel : le coût estimé d'une banderole (`src/lib/partenaires/coutGrandFormat.ts`) garde
+l'arrondi naïf (écart possible de 100 FCFA avec l'affectation) ; à aligner dans un prochain lot.
+

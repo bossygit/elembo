@@ -167,25 +167,39 @@ export type ResultatMontant =
   | { type: 'MONTANT'; montantFcfa: number; prixUnitaireFcfa: number; quantitePalier: number }
   | { type: 'ERREUR'; motif: string };
 
-const arrondiCent = (n: number) => Math.ceil(n / 100) * 100;
+/**
+ * Centaine supérieure, après arrondi au centime : `1,1 m² × 2 000` vaut 2 200 en décimal exact
+ * mais 2 200,000…05 en flottant, qu'un `Math.ceil` direct porterait à 2 300. Même calcul que
+ * `public.montant_tarif` : `ceil(round(prix × quantité, 2) / 100) × 100`.
+ */
+export const arrondiCent = (n: number) => Math.ceil(Math.round(n * 100) / 100 / 100) * 100;
 
 /**
- * Montant d'une affectation à partir d'un tarif validé. La quantité de base est la surface (m²)
- * pour `AU_M2`, la quantité de pièces pour `A_LA_PIECE`, etc. Les paliers s'appliquent à la
- * quantité entière arrondie au supérieur ; le montant est arrondi à la centaine supérieure,
- * comme le calcul du coût banderole.
+ * Montant d'une affectation à partir d'un tarif validé, selon son mode de calcul :
+ *  - `FORFAIT` : le prix, jamais multiplié par la quantité ;
+ *  - `PAR_LOT` : prix × nombre de lots entamés (quantité arrondie au supérieur) ;
+ *  - autres modes (m², mètre linéaire, pièce, heure) : prix × quantité réelle, à la centaine
+ *    supérieure, comme le calcul du coût banderole.
+ * Les paliers s'appliquent à la quantité entière arrondie au supérieur. Aperçu seulement : pour
+ * un tarif validé, la base recalcule et fige le montant (`public.montant_tarif`).
  */
 export function calculerMontant(
-  tarif: Pick<TarifAffectation, 'prixFcfa' | 'paliers'>,
+  tarif: Pick<TarifAffectation, 'prixFcfa' | 'paliers' | 'modeCalcul'>,
   quantiteBase: number,
 ): ResultatMontant {
   if (!(quantiteBase > 0)) return { type: 'ERREUR', motif: 'La quantité de base doit être strictement positive.' };
   const quantitePalier = Math.max(1, Math.ceil(quantiteBase));
   const prix = prixPourQuantite(tarif.prixFcfa, tarif.paliers, quantitePalier);
   if (prix.type === 'PRIX') {
-    const montant = arrondiCent(prix.prixUnitaireFcfa * quantiteBase);
+    const unitaire = prix.prixUnitaireFcfa;
+    const montant =
+      tarif.modeCalcul === 'FORFAIT'
+        ? unitaire
+        : tarif.modeCalcul === 'PAR_LOT'
+          ? unitaire * quantitePalier
+          : arrondiCent(unitaire * quantiteBase);
     if (!(montant > 0)) return { type: 'ERREUR', motif: 'Le montant calculé est nul.' };
-    return { type: 'MONTANT', montantFcfa: montant, prixUnitaireFcfa: prix.prixUnitaireFcfa, quantitePalier };
+    return { type: 'MONTANT', montantFcfa: montant, prixUnitaireFcfa: unitaire, quantitePalier };
   }
   if (prix.type === 'NEGOCIATION') return { type: 'ERREUR', motif: 'Ce tarif se négocie à partir de cette quantité : saisissez un montant.' };
   if (prix.type === 'SOUS_MINIMUM') return { type: 'ERREUR', motif: `Quantité inférieure au minimum du tarif (${prix.quantiteMin}).` };

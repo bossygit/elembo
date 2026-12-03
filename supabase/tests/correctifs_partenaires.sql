@@ -368,6 +368,84 @@ begin
 end;
 $$;
 
+/* ===================== bloc 4 : mode de calcul et montant calculé par la base ==== */
+
+do $$
+declare
+  v_a uuid := current_setting('test.a')::uuid;
+  b record;
+  r record;
+  v_id uuid;
+  v_paliers uuid;
+  v_nego uuid;
+  v_echec boolean;
+begin
+  select * into b from pg_temp.banderole('CORR-0401');   -- 3 × 1 m × 2 = 6 m²
+
+  -- 4.1 Forfait : le prix, jamais multiplié (l'appelant envoie 300 000, la base fige 50 000).
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'forfait', 1, 300000, '{}'::jsonb);
+  select * into r from public.affectations_production where id = v_id;
+  if r.montant_fcfa <> 50000 or r.tarif_prix_unitaire_fcfa <> 50000 then
+    raise exception '4.1 : forfait mal calculé (%)', r.montant_fcfa;
+  end if;
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+
+  -- 4.2 Au m² : un montant falsifié par l'appelant est ignoré.
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'm2', 6, 1, '{}'::jsonb);
+  if (select montant_fcfa from public.affectations_production where id = v_id) <> 12000 then
+    raise exception '4.2 : montant de l''appelant figé au lieu du calcul de la base';
+  end if;
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+
+  -- 4.3 Paliers : 6 m² → palier 6+ à 2 200 ; l'instantané garde le prix APPLIQUÉ.
+  v_paliers := public.proposer_tarif_partenaire(v_a, null, 'SMART_VISION', '00000000-0000-4000-c000-00000000ad01',
+    jsonb_build_object('nom', 'Banderole à paliers', 'mode_calcul', 'AU_M2'),
+    '[{"quantite_min":1,"quantite_max":5,"prix_unitaire_fcfa":2500},{"quantite_min":6,"quantite_max":null,"prix_unitaire_fcfa":2200}]'::jsonb);
+  perform public.valider_tarif_partenaire(v_paliers, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', current_date, null);
+  v_id := public.proposer_affectation('BANDEROLE', b.commande_id, null, b.devis_id, v_a, v_paliers, 6, 0, 'TARIF_VALIDE',
+    '{}'::jsonb, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+  select * into r from public.affectations_production where id = v_id;
+  if r.montant_fcfa <> 13200 or r.tarif_prix_unitaire_fcfa <> 2200 then
+    raise exception '4.3 : palier mal appliqué (% / %)', r.montant_fcfa, r.tarif_prix_unitaire_fcfa;
+  end if;
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+
+  -- 4.4 Par lot : 2,5 lots entamés → 3 lots.
+  v_id := pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'lot', 2.5, 0,
+    jsonb_build_object('tarif_motif', '2,5 lots de 50 œillets'));
+  if (select montant_fcfa from public.affectations_production where id = v_id) <> 30000 then
+    raise exception '4.4 : lots mal comptés';
+  end if;
+  perform public.annuler_affectation(v_id, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', 'Test');
+
+  -- 4.5 Arrondi exact : 2,2 × 1 500 = 3 300 (un calcul flottant naïf donnait 3 400).
+  select * from public.montant_tarif(current_setting('test.tarif_piece')::uuid, 2.2) into r;
+  if r.montant_fcfa <> 3300 then raise exception '4.5 : arrondi faux (%)', r.montant_fcfa; end if;
+  select * from public.montant_tarif(current_setting('test.tarif_m2')::uuid, 1.1) into r;
+  if r.montant_fcfa <> 2200 then raise exception '4.5 : arrondi faux (%)', r.montant_fcfa; end if;
+  select * from public.montant_tarif(current_setting('test.tarif_ml')::uuid, 16.4) into r;
+  if r.montant_fcfa <> 5000 then raise exception '4.5 : mètre linéaire faux (%)', r.montant_fcfa; end if;
+
+  -- 4.6 Palier « sur négociation » et quantité sous le minimum : refus.
+  v_nego := public.proposer_tarif_partenaire(v_a, null, 'SMART_VISION', '00000000-0000-4000-c000-00000000ad01',
+    jsonb_build_object('nom', 'Grand volume', 'mode_calcul', 'AU_M2'),
+    '[{"quantite_min":10,"quantite_max":null,"prix_unitaire_fcfa":null}]'::jsonb);
+  perform public.valider_tarif_partenaire(v_nego, '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid', current_date, null);
+  v_echec := false;
+  begin
+    perform public.montant_tarif(v_nego, 12);
+  exception when others then v_echec := sqlerrm like '%se négocie%';
+  end;
+  if not v_echec then raise exception '4.6 : palier sur négociation accepté'; end if;
+  v_echec := false;
+  begin
+    perform public.montant_tarif(v_nego, 6);
+  exception when others then v_echec := sqlerrm like '%minimum du tarif (10)%';
+  end;
+  if not v_echec then raise exception '4.6 : quantité sous le minimum acceptée'; end if;
+end;
+$$;
+
 -- [blocs suivants]
 
 rollback;

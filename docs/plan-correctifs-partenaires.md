@@ -58,10 +58,12 @@ et dans le bloc 4 (prix unitaire réellement appliqué dans l'instantané).
 
 Règles :
 
-1. Commande → `ANNULEE` : toute affectation `PROPOSEE` ou `ACCEPTEE` de la commande passe à
-   `ANNULEE` (motif « Commande annulée »), dans la même transaction.
-2. Commande → `REMBOURSEMENT_A_TRAITER` : les propositions `PROPOSEE` sont annulées ; une
-   affectation `ACCEPTEE` est conservée (le travail peut être fait ou livré) et signalée au staff.
+1. Commande → `ANNULEE` ou `REMBOURSEMENT_A_TRAITER` (une commande payée ne s'annule qu'en
+   passant par le remboursement, qui ne mène qu'à `ANNULEE`) : les propositions `PROPOSEE` sont
+   annulées dans la même transaction ; une affectation `ACCEPTEE` l'est aussi tant que la
+   commande n'a pas été livrée (`livree_le` nul).
+2. Après livraison, une affectation acceptée est conservée (le travail est fait) : le staff la
+   clôture ou l'annule lui-même.
 3. Tâche → `ANNULE` : son affectation active est annulée (motif « Tâche annulée »).
 4. Tâche → `TERMINE` refusée tant qu'une proposition attend la réponse de l'atelier.
 5. `terminer_affectation` refuse une commande annulée (défense en profondeur).
@@ -140,4 +142,19 @@ validation d'un tarif (point 6 de l'audit).
 
 ## 6. Suivi d'exécution
 
-(Complété à la fin de chaque bloc : commit, fichiers, tests exécutés, risques résiduels.)
+Base locale de vérification : `supabase_db_elembo` (Postgres 17), alignée sur `main` le 03/12/2026
+(migrations `20261127120000` et `20261127120100` appliquées localement), sauvegardée avant travaux.
+Aucune action sur staging ni production.
+
+**Bloc 1 — annulation (03/12/2026).** Migration `20261203120000_affectations_annulation.sql` +
+retour arrière ; actions « statut de commande » et « modifier une tâche » : relevé des travaux
+actifs avant la transition, audit et e-mail d'annulation à l'atelier après.
+Constat en cours de route : une commande payée ne peut pas passer directement à `ANNULEE` (elle
+passe par `REMBOURSEMENT_A_TRAITER`, qui ne mène qu'à `ANNULEE`) ; la règle couvre donc les deux
+statuts, le remboursement étant le cas réel.
+Tests : `tests/correctifsAnnulation.test.ts` (9) ; `supabase/tests/correctifs_partenaires.sql`
+§1.1 à 1.6. Le script échoue sans la migration (« 1.1 : remboursement sans annulation des
+travaux ») et passe avec ; retour arrière rejoué puis migration réappliquée.
+`tsc` OK, `vitest` 1 172 OK, 6 scripts SQL OK.
+Risque résiduel : une affectation acceptée d'une commande déjà livrée puis remboursée reste
+`ACCEPTEE` (choix assumé : travail fait) ; le staff la clôture ou l'annule.

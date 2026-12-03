@@ -358,6 +358,50 @@ export async function annulerAffectation(staff: Staff, id: string, motif: string
 }
 
 /**
+ * Affectations encore actives (PROPOSEE ou ACCEPTEE) d'une commande ou d'une tâche. À lire AVANT
+ * une transition que la base peut répercuter (commande annulée ou remboursée, tâche annulée :
+ * migration 20261203120000), pour prévenir ensuite l'atelier.
+ */
+export async function affectationsActives(filtre: { commandeId: string } | { tacheId: string }): Promise<string[]> {
+  const [colonne, valeur] = 'commandeId' in filtre ? ['commande_id', filtre.commandeId] : ['tache_id', filtre.tacheId];
+  verifierId(valeur);
+  const { data, error } = await db()
+    .from('affectations_production')
+    .select('id')
+    .eq(colonne, valeur)
+    .in('statut', ['PROPOSEE', 'ACCEPTEE']);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as { id: string }[]).map((l) => l.id);
+}
+
+/**
+ * Après une annulation faite par la base en cascade : audit et e-mail d'annulation à l'atelier,
+ * comme pour une annulation manuelle. Best-effort : la transition est déjà enregistrée, une
+ * erreur ici ne doit pas la faire passer pour un échec. Renvoie le nombre d'affectations annulées.
+ */
+export async function signalerAnnulationsCascade(staff: Staff, ids: readonly string[]): Promise<number> {
+  if (!ids.length) return 0;
+  try {
+    const { data, error } = await db()
+      .from('affectations_production')
+      .select('id, statut, motif_annulation')
+      .in('id', [...ids]);
+    if (error) throw new Error(error.message);
+    const annulees = ((data ?? []) as { id: string; statut: string; motif_annulation: string | null }[]).filter(
+      (a) => a.statut === 'ANNULEE',
+    );
+    for (const a of annulees) {
+      await journaliser({ staff, action: 'AFFECTATION_ANNULEE', entite: 'affectation', entiteId: a.id, apres: { motif: a.motif_annulation, cascade: true } });
+      await notifierEvenementAffectation(a.id, 'ANNULEE', { motif: a.motif_annulation });
+    }
+    return annulees.length;
+  } catch (erreur) {
+    console.error('Annulation en cascade non signalée :', erreur instanceof Error ? erreur.message : erreur);
+    return 0;
+  }
+}
+
+/**
  * Relance : aucune écriture métier, seulement une trace d'audit. L'e-mail au partenaire est
  * branché avec les notifications du sous-lot 2.4.
  */

@@ -1,11 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 
 import { entierChamp, estDateIso, estUuid, texteChamp, texteOuNull } from '@/lib/admin/format';
 import { estStatutProduction } from '@/lib/admin/statuts';
 import { exigerAcces } from '@/server/admin/acces';
+import { affectationsActives, signalerAnnulationsCascade } from '@/server/admin/affectations';
 import { journaliser } from '@/server/admin/audit';
+import { traiterNotifications } from '@/server/devis/notifications';
 import { echec, succes } from '@/server/admin/retour';
 import { creerTache, modifierTache, type ChampsTache } from '@/server/admin/production';
 
@@ -63,7 +66,13 @@ export async function modifierTacheAction(formData: FormData): Promise<void> {
   const lu = lireTache(formData);
   if ('erreur' in lu) echec(dossier(commandeId), lu.erreur);
   try {
+    // Tâche annulée : la base annule son affectation active (migration 20261203120000).
+    const actives = lu.champs.statut === 'ANNULE' ? await affectationsActives({ tacheId }) : [];
     const { avant, apres } = await modifierTache(commandeId, tacheId, lu.champs);
+    if (await signalerAnnulationsCascade(staff, actives)) {
+      after(() => traiterNotifications(20).catch(() => undefined));
+      revalidatePath('/admin/affectations');
+    }
     const champs = ['statut', 'date_prevue', 'instructions', 'cout_fcfa'] as const;
     await journaliser({
       staff,

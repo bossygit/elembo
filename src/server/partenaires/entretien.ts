@@ -52,19 +52,30 @@ export async function purgerBrouillonsAbandonnes(jours = 90): Promise<{ archives
   let archives = 0;
   let fichiers = 0;
   for (const candidat of candidats) {
-    const { data: lignes, error: e2 } = await db()
-      .from('partenaire_fichiers')
-      .select('chemin')
-      .eq('partenaire_id', candidat.id);
-    if (e2) throw new Error(e2.message);
-    const chemins = ((lignes ?? []) as { chemin: string }[]).map((l) => l.chemin);
-    await supprimerObjets(chemins);
+    try {
+      // Revérification juste AVANT de supprimer les fichiers : une activité survenue depuis la
+      // liste (machine, fichier, connexion…) sauve le dossier (migration 20261203120600).
+      const { data: purgeable, error: e1 } = await db().rpc('brouillon_purgeable', { p_id: candidat.id, p_jours: jours });
+      if (e1) throw new Error(e1.message);
+      if (purgeable !== true) continue;
 
-    const { error: e3 } = await db().rpc('archiver_brouillon', { p_id: candidat.id, p_motif: MOTIF });
-    if (e3) throw new Error(e3.message);
-    await journaliserPurge(candidat.id, chemins.length);
-    archives += 1;
-    fichiers += chemins.length;
+      const { data: lignes, error: e2 } = await db()
+        .from('partenaire_fichiers')
+        .select('chemin')
+        .eq('partenaire_id', candidat.id);
+      if (e2) throw new Error(e2.message);
+      const chemins = ((lignes ?? []) as { chemin: string }[]).map((l) => l.chemin);
+      await supprimerObjets(chemins);
+
+      const { error: e3 } = await db().rpc('archiver_brouillon', { p_id: candidat.id, p_motif: MOTIF, p_jours: jours });
+      if (e3) throw new Error(e3.message);
+      await journaliserPurge(candidat.id, chemins.length);
+      archives += 1;
+      fichiers += chemins.length;
+    } catch (erreur) {
+      // Un dossier en échec n'empêche ni les suivants ni l'envoi des notifications du cron.
+      console.error(`Purge du brouillon ${candidat.id} interrompue :`, erreur instanceof Error ? erreur.message : erreur);
+    }
   }
   return { archives, fichiers };
 }

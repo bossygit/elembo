@@ -9,10 +9,12 @@ import { Badge, Carte, Definitions, EnTete, Flash, Vide, bouton, champ, libelle,
 import { aujourdhui, dateCourte, dateHeure, estUuid, fcfa, libelleEtape, taille } from '@/lib/admin/format';
 import { peut } from '@/lib/admin/permissions';
 import { STATUTS_PRODUCTION, libelleCommande, libelleProduction } from '@/lib/admin/statuts';
-import { suiviAffectations } from '@/lib/partenaires/affectations';
+import { ETAPES_GRAND_FORMAT } from '@/lib/grand-format/suivi';
+import { commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
 import { exigerAcces } from '@/server/admin/acces';
 import {
   affectationsDeCommande,
+  decrireTravail,
   fichiersPartageables,
   partenairesAffectables,
   tarifsParPartenaire,
@@ -93,7 +95,12 @@ export default async function PageDossierProduction({
     fichiersPartageables(id),
   ]);
   if (!dossier) notFound();
-  const tarifsAffectation = await tarifsParPartenaire(partenaires);
+  const [tarifsAffectation, descriptions] = await Promise.all([
+    tarifsParPartenaire(partenaires, peut(staff.role, 'affectations.couts')),
+    // Travail tel que la base le décrit (quantité de base dérivée), pour l'aperçu du formulaire.
+    Promise.all(dossier.commande.travaux.map(async (t) => [t.id, await decrireTravail('TACHE_PRODUCTION', id, t.id, null)] as const)),
+  ]);
+  const travailDe = new Map(descriptions);
 
   const { commande: c, fichiers } = dossier;
   const contact = c.contact_snapshot as Record<string, unknown>;
@@ -106,7 +113,8 @@ export default async function PageDossierProduction({
   const statut = libelleCommande(c.statut);
   const zones = Array.isArray(design.zones) ? (design.zones as unknown[]).map(String) : [];
   const specifications = (design.specifications ?? {}) as Record<string, unknown>;
-  const autorisee = ['PAYEE', 'A_PRODUIRE', 'EN_PRODUCTION', 'CONTROLE_QUALITE', 'PRETE', 'EN_LIVRAISON', 'LIVREE'].includes(c.statut);
+  const autorisee = commandePayee(c.statut);
+  const peutDeroger = peut(staff.role, 'affectations.derogation_paiement');
 
   return (
     <div className="print:text-[12px]">
@@ -255,20 +263,31 @@ export default async function PageDossierProduction({
               {c.travaux.map((t) => {
                 const s = libelleProduction(t.statut);
                 const retard = t.date_prevue && t.date_prevue < jour && ['A_FAIRE', 'EN_COURS', 'BLOQUE'].includes(t.statut);
-                const suivi = suiviAffectations(affectations.filter((a) => a.tache_id === t.id));
+                // Impression d'une banderole : elle s'affecte depuis la fiche banderole (une seule
+                // affectation par tirage, migration 20261203120100) ; son suivi s'affiche ici.
+                const banderole = t.etape === ETAPES_GRAND_FORMAT.impression && c.devis_id ? c.devis_id : null;
+                const suivi = suiviAffectations(
+                  affectations.filter((a) => a.tache_id === t.id || (banderole !== null && a.devis_id === banderole)),
+                );
                 const tacheCloturee = t.statut === 'TERMINE' || t.statut === 'ANNULE';
                 const formulaire = (
                   <PropositionAffectation
                     objet="TACHE_PRODUCTION"
                     commandeId={c.id}
                     tacheId={t.id}
-                    libelle={`${libelleEtape(t.etape)} — ${c.reference}`}
+                    libelle={travailDe.get(t.id)?.libelle ?? `${libelleEtape(t.etape)} — ${c.reference}`}
+                    support={travailDe.get(t.id)?.support ?? null}
+                    quantite={travailDe.get(t.id)?.quantite ?? null}
+                    unite={travailDe.get(t.id)?.unite ?? null}
+                    surfaceM2={travailDe.get(t.id)?.surfaceM2 ?? null}
                     dateFinPrevue={t.date_prevue}
                     suite={`/admin/production/${c.id}`}
                     partenaires={partenaires.map((p) => ({ id: p.id, nom: p.nom }))}
                     tarifs={tarifsAffectation}
                     fichiers={fichiersAffectation.map((f) => ({ id: f.id, nom: f.nom, type_fichier: f.type_fichier }))}
                     peutCouts={peutCoutsAffectation}
+                    commandePayee={autorisee}
+                    peutDeroger={peutDeroger}
                   />
                 );
                 return (
@@ -296,7 +315,15 @@ export default async function PageDossierProduction({
                         cloture={tacheCloturee}
                       />
                     ) : null}
-                    {suivi.active || tacheCloturee || !peutAffecter ? null : suivi.derniere?.statut === 'TERMINEE' ? (
+                    {suivi.active || tacheCloturee || !peutAffecter ? null : banderole ? (
+                      <p className="mt-2 text-xs text-neutral-600 print:hidden">
+                        Impression de banderole : proposez-la à un atelier depuis la{' '}
+                        <Link href={`/admin/banderoles/${banderole}#production`} className="font-medium underline">
+                          fiche de la banderole
+                        </Link>
+                        .
+                      </p>
+                    ) : suivi.derniere?.statut === 'TERMINEE' ? (
                       <details className="mt-2 print:hidden">
                         <summary className="cursor-pointer text-xs font-medium text-neutral-600">Proposer à nouveau à un atelier</summary>
                         {formulaire}

@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 
 import { entierChamp, estDateIso, estUuid, texteChamp, texteOuNull } from '@/lib/admin/format';
 import {
@@ -10,7 +11,9 @@ import {
   transitionPermise,
 } from '@/lib/admin/statuts';
 import { exigerAcces } from '@/server/admin/acces';
+import { affectationsActives, signalerAnnulationsCascade } from '@/server/admin/affectations';
 import { journaliser } from '@/server/admin/audit';
+import { traiterNotifications } from '@/server/devis/notifications';
 import { ajouterNoteInterne, modifierCoutLigne, modifierLivraison } from '@/server/admin/commandes';
 import { echec, succes } from '@/server/admin/retour';
 import { commandeParId, confirmerPaiementManuel, transitionnerCommande } from '@/server/commandes/repository';
@@ -47,6 +50,10 @@ export async function changerStatutCommande(formData: FormData): Promise<void> {
     if (!transitionPermise(commande.statut, statut, staff.role)) {
       echec(retour, `Votre rôle ne permet pas le passage « ${libelleCommande(commande.statut).label} » → « ${libelleCommande(statut).label} ».`);
     }
+    // Annulation ou remboursement : la base annule les travaux confiés aux ateliers
+    // (migration 20261203120000) ; on relève lesquels étaient actifs pour prévenir l'atelier.
+    const cascade = statut === 'ANNULEE' || statut === 'REMBOURSEMENT_A_TRAITER';
+    const actives = cascade ? await affectationsActives({ commandeId: id }) : [];
     await transitionnerCommande(id, statut, note, staff.id);
     await journaliser({
       staff,
@@ -56,6 +63,10 @@ export async function changerStatutCommande(formData: FormData): Promise<void> {
       avant: { statut: commande.statut },
       apres: { statut, note },
     });
+    if (await signalerAnnulationsCascade(staff, actives)) {
+      after(() => traiterNotifications(20).catch(() => undefined));
+      revalidatePath('/admin/affectations');
+    }
   } catch (erreur) {
     echec(retour, erreur);
   }

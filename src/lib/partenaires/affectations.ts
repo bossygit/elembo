@@ -69,6 +69,20 @@ export function suiviAffectations<T extends { statut: string; cree_le: string }>
   return { active, derniere: active ?? triees[0] ?? null };
 }
 
+/* ------------------------------------------------------------- paiement -- */
+
+/**
+ * Statuts d'une commande payée : `PAYEE` n'est atteignable qu'avec un paiement confirmé, et les
+ * suivants en découlent. Hors de ces statuts, une affectation exige une dérogation motivée de
+ * l'administration (`affectations.derogation_paiement`). Même liste que proposer_affectation
+ * (migration 20261203120500).
+ */
+export const STATUTS_COMMANDE_PAYEE = ['PAYEE', 'A_PRODUIRE', 'EN_PRODUCTION', 'CONTROLE_QUALITE', 'PRETE', 'EN_LIVRAISON', 'LIVREE'] as const;
+
+export function commandePayee(statut: string): boolean {
+  return (STATUTS_COMMANDE_PAYEE as readonly string[]).includes(statut);
+}
+
 /* ------------------------------------------------------------- priorité -- */
 
 export type PrioriteAffectation = 'NORMALE' | 'URGENTE';
@@ -129,6 +143,21 @@ export function depuisVersionTarif(v: VersionTarif): TarifAffectation {
   };
 }
 
+/**
+ * Tarif tel que le formulaire de proposition (composant client) le reçoit. Les prix et paliers
+ * négociés sont CONFIDENTIELS (admin et finance, décision P3) : ils ne sont transmis qu'avec la
+ * permission `affectations.couts`. Sans elle, le navigateur ne reçoit que de quoi choisir le
+ * tarif et afficher la quantité tirée du travail ; le montant est calculé par la base.
+ */
+export type TarifFormulaire = Pick<TarifAffectation, 'id' | 'nom' | 'version' | 'modeCalcul'> & {
+  prix?: Pick<TarifAffectation, 'prixFcfa' | 'paliers'>;
+};
+
+export function tarifPourFormulaire(t: TarifAffectation, avecPrix: boolean): TarifFormulaire {
+  const visible = { id: t.id, nom: t.nom, version: t.version, modeCalcul: t.modeCalcul };
+  return avecPrix ? { ...visible, prix: { prixFcfa: t.prixFcfa, paliers: t.paliers } } : visible;
+}
+
 /** Un tarif est utilisable s'il est validé et en vigueur à la date donnée (`YYYY-MM-DD`). */
 export function tarifEnVigueur(v: Pick<VersionTarif, 'valide_du' | 'valide_jusquau'>, aujourdhui: string): boolean {
   return (v.valide_du === null || v.valide_du <= aujourdhui) && (v.valide_jusquau === null || v.valide_jusquau >= aujourdhui);
@@ -146,29 +175,60 @@ export function tarifsAffectables(
   });
 }
 
+/** Ce que la base sait du travail proposé (`description_travail`, migration 20261203120200). */
+export type TravailAffecte = { quantite: number | null; surfaceM2: number | null };
+
+/**
+ * Quantité de base qu'un mode de calcul tire du travail : surface pour `AU_M2`, pièces pour
+ * `A_LA_PIECE`, 1 pour `FORFAIT`. `null` = non dérivable (mètre linéaire, lot, heure, ou donnée
+ * absente) : la quantité doit alors être saisie, motivée, par un rôle autorisé aux coûts.
+ * Même règle que `public.quantite_base_derivee`.
+ */
+export function quantiteDeBase(modeCalcul: string, travail: TravailAffecte): number | null {
+  const positive = (n: number | null) => (n !== null && Number.isFinite(n) && n > 0 ? n : null);
+  if (modeCalcul === 'AU_M2') return positive(travail.surfaceM2);
+  if (modeCalcul === 'A_LA_PIECE') return positive(travail.quantite);
+  if (modeCalcul === 'FORFAIT') return 1;
+  return null;
+}
+
 export type ResultatMontant =
   | { type: 'MONTANT'; montantFcfa: number; prixUnitaireFcfa: number; quantitePalier: number }
   | { type: 'ERREUR'; motif: string };
 
-const arrondiCent = (n: number) => Math.ceil(n / 100) * 100;
+/**
+ * Centaine supérieure, après arrondi au centime : `1,1 m² × 2 000` vaut 2 200 en décimal exact
+ * mais 2 200,000…05 en flottant, qu'un `Math.ceil` direct porterait à 2 300. Même calcul que
+ * `public.montant_tarif` : `ceil(round(prix × quantité, 2) / 100) × 100`.
+ */
+export const arrondiCent = (n: number) => Math.ceil(Math.round(n * 100) / 100 / 100) * 100;
 
 /**
- * Montant d'une affectation à partir d'un tarif validé. La quantité de base est la surface (m²)
- * pour `AU_M2`, la quantité de pièces pour `A_LA_PIECE`, etc. Les paliers s'appliquent à la
- * quantité entière arrondie au supérieur ; le montant est arrondi à la centaine supérieure,
- * comme le calcul du coût banderole.
+ * Montant d'une affectation à partir d'un tarif validé, selon son mode de calcul :
+ *  - `FORFAIT` : le prix, jamais multiplié par la quantité ;
+ *  - `PAR_LOT` : prix × nombre de lots entamés (quantité arrondie au supérieur) ;
+ *  - autres modes (m², mètre linéaire, pièce, heure) : prix × quantité réelle, à la centaine
+ *    supérieure, comme le calcul du coût banderole.
+ * Les paliers s'appliquent à la quantité entière arrondie au supérieur. Aperçu seulement : pour
+ * un tarif validé, la base recalcule et fige le montant (`public.montant_tarif`).
  */
 export function calculerMontant(
-  tarif: Pick<TarifAffectation, 'prixFcfa' | 'paliers'>,
+  tarif: Pick<TarifAffectation, 'prixFcfa' | 'paliers' | 'modeCalcul'>,
   quantiteBase: number,
 ): ResultatMontant {
   if (!(quantiteBase > 0)) return { type: 'ERREUR', motif: 'La quantité de base doit être strictement positive.' };
   const quantitePalier = Math.max(1, Math.ceil(quantiteBase));
   const prix = prixPourQuantite(tarif.prixFcfa, tarif.paliers, quantitePalier);
   if (prix.type === 'PRIX') {
-    const montant = arrondiCent(prix.prixUnitaireFcfa * quantiteBase);
+    const unitaire = prix.prixUnitaireFcfa;
+    const montant =
+      tarif.modeCalcul === 'FORFAIT'
+        ? unitaire
+        : tarif.modeCalcul === 'PAR_LOT'
+          ? unitaire * quantitePalier
+          : arrondiCent(unitaire * quantiteBase);
     if (!(montant > 0)) return { type: 'ERREUR', motif: 'Le montant calculé est nul.' };
-    return { type: 'MONTANT', montantFcfa: montant, prixUnitaireFcfa: prix.prixUnitaireFcfa, quantitePalier };
+    return { type: 'MONTANT', montantFcfa: montant, prixUnitaireFcfa: unitaire, quantitePalier };
   }
   if (prix.type === 'NEGOCIATION') return { type: 'ERREUR', motif: 'Ce tarif se négocie à partir de cette quantité : saisissez un montant.' };
   if (prix.type === 'SOUS_MINIMUM') return { type: 'ERREUR', motif: `Quantité inférieure au minimum du tarif (${prix.quantiteMin}).` };

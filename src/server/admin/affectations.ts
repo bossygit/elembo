@@ -8,7 +8,21 @@
  * et actif, tarif en vigueur, instantané immuable, une seule affectation active par travail.
  */
 
-import { dateLimiteValide, calculerMontant, estPrioriteAffectation, tarifsAffectables, type ObjetAffectation, type PrioriteAffectation, type SourceTarif, type TarifAffectation } from '@/lib/partenaires/affectations';
+import { peut } from '@/lib/admin/permissions';
+import {
+  calculerMontant,
+  dateLimiteValide,
+  estPrioriteAffectation,
+  quantiteDeBase,
+  tarifsAffectables,
+  type ObjetAffectation,
+  type PrioriteAffectation,
+  type SourceTarif,
+  type TarifAffectation,
+  type TarifFormulaire,
+  type TravailAffecte,
+  tarifPourFormulaire,
+} from '@/lib/partenaires/affectations';
 import { notifierEvenementAffectation } from '@/server/affectations/notifications';
 import type { Staff } from './acces';
 import { journaliser } from './audit';
@@ -165,12 +179,17 @@ export async function affectationsDeCommande(commandeId: string): Promise<Affect
   return (data ?? []) as unknown as AffectationCourte[];
 }
 
-/** Tarifs validés en vigueur, par atelier — pour le sélecteur du formulaire. */
+/**
+ * Tarifs validés en vigueur, par atelier — pour le sélecteur du formulaire (composant client).
+ * Prix et paliers seulement si `avecPrix` (permission `affectations.couts`) : sinon ils ne
+ * quittent jamais le serveur.
+ */
 export async function tarifsParPartenaire(
   partenaires: readonly { id: string }[],
-): Promise<Record<string, TarifAffectation[]>> {
+  avecPrix: boolean,
+): Promise<Record<string, TarifFormulaire[]>> {
   const entrees = await Promise.all(
-    partenaires.map(async (p) => [p.id, await tarifsPartenaireAffectables(p.id)] as const),
+    partenaires.map(async (p) => [p.id, (await tarifsPartenaireAffectables(p.id)).map((t) => tarifPourFormulaire(t, avecPrix))] as const),
   );
   return Object.fromEntries(entrees);
 }
@@ -188,11 +207,8 @@ export type PropositionAffectation = {
   montantFcfa?: number | null;
   tarifSource: SourceTarif;
   tarifMotif?: string | null;
-  libelle: string;
-  support?: string | null;
-  quantite?: number | null;
-  unite?: string | null;
-  surfaceM2?: number | null;
+  /** Commande non payée : motif de dérogation (permission `affectations.derogation_paiement`). */
+  derogationPaiementMotif?: string | null;
   instructions?: string | null;
   priorite: PrioriteAffectation;
   dateDebutPrevue?: string | null;
@@ -200,6 +216,35 @@ export type PropositionAffectation = {
   dateLimiteReponse?: string | null;
   fichiers?: string[];
 };
+
+/** Travail tel que la base le décrit (libellé, support, quantité, surface) : jamais le formulaire. */
+export type DescriptionTravail = TravailAffecte & {
+  libelle: string;
+  support: string | null;
+  unite: string | null;
+};
+
+export async function decrireTravail(
+  objet: ObjetAffectation,
+  commandeId: string,
+  tacheId: string | null,
+  devisId: string | null,
+): Promise<DescriptionTravail | null> {
+  verifierId(commandeId, 'Commande');
+  const { data, error } = await db()
+    .rpc('description_travail', { p_objet: objet, p_commande_id: commandeId, p_tache_id: tacheId, p_devis_id: devisId })
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const d = data as { libelle: string; support: string | null; quantite: number | null; unite: string | null; surface_m2: number | string | null };
+  return {
+    libelle: d.libelle,
+    support: d.support,
+    unite: d.unite,
+    quantite: d.quantite,
+    surfaceM2: d.surface_m2 === null ? null : Number(d.surface_m2),
+  };
+}
 
 export type PropositionValidee = {
   montantFcfa: number;
@@ -211,14 +256,16 @@ export type PropositionValidee = {
 /**
  * Valide la saisie et calcule le montant à partir du tarif. Ne touche pas à la base.
  * Exporté pour les tests et pour l'aperçu du formulaire.
+ *
+ * Quantité de base d'un tarif validé : celle que le mode tire du travail décrit par la base
+ * (`quantiteDeBase`). En saisir une autre — ou en saisir une quand le mode n'en dérive aucune —
+ * exige la permission `affectations.couts` et un motif (la base exige aussi le motif).
  */
 export function validerProposition(
   champs: PropositionAffectation,
   tarifs: readonly TarifAffectation[],
+  contexte: { travail: TravailAffecte; peutCouts: boolean },
 ): PropositionValidee {
-  if (!champs.libelle || champs.libelle.trim().length < 2 || champs.libelle.trim().length > 200) {
-    throw new ErreurMetier('Le libellé de l’affectation doit contenir entre 2 et 200 caractères.');
-  }
   if (!estPrioriteAffectation(champs.priorite)) throw new ErreurMetier('Priorité inconnue.');
   if (!dateLimiteValide(champs.dateLimiteReponse)) {
     throw new ErreurMetier('La date limite de réponse doit être au moins une heure dans le futur.');
@@ -236,12 +283,28 @@ export function validerProposition(
     const tarif = tarifs.find((t) => t.id === champs.tarifId);
     if (!tarif) throw new ErreurMetier('Ce tarif n’est plus validé ou n’est plus en vigueur.');
     if (champs.tarifSource !== 'TARIF_VALIDE') throw new ErreurMetier('Un tarif validé impose la source « tarif validé ».');
-    if (champs.quantiteBase === null || champs.quantiteBase === undefined || champs.quantiteBase <= 0) {
-      throw new ErreurMetier('La quantité de base est nécessaire pour appliquer le tarif.');
+    const derivee = quantiteDeBase(tarif.modeCalcul, contexte.travail);
+    const saisie = champs.quantiteBase ?? null;
+    if (saisie !== null && (!Number.isFinite(saisie) || saisie <= 0)) {
+      throw new ErreurMetier('La quantité de base doit être strictement positive.');
     }
-    const calcul = calculerMontant(tarif, champs.quantiteBase);
+    if (saisie !== null && saisie !== derivee) {
+      if (!contexte.peutCouts) {
+        throw new ErreurMetier('Saisir une quantité de base différente de celle du travail demande la permission « coûts ».');
+      }
+      if (!champs.tarifMotif?.trim()) throw new ErreurMetier('Indiquez le motif de la quantité de base saisie.');
+    }
+    const quantite = saisie ?? derivee;
+    if (quantite === null) {
+      throw new ErreurMetier(
+        contexte.peutCouts
+          ? 'Ce tarif ne tire aucune quantité du travail : saisissez la quantité de base et son motif.'
+          : 'Ce tarif demande une quantité saisie par un rôle autorisé aux coûts (administration ou finance).',
+      );
+    }
+    const calcul = calculerMontant(tarif, quantite);
     if (calcul.type === 'ERREUR') throw new ErreurMetier(calcul.motif);
-    return { montantFcfa: calcul.montantFcfa, quantiteBase: champs.quantiteBase, tarifId: tarif.id, tarifSource: 'TARIF_VALIDE' };
+    return { montantFcfa: calcul.montantFcfa, quantiteBase: quantite, tarifId: tarif.id, tarifSource: 'TARIF_VALIDE' };
   }
 
   if (champs.tarifSource === 'TARIF_VALIDE') throw new ErreurMetier('Aucun tarif validé sélectionné.');
@@ -273,19 +336,23 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   verifierId(champs.partenaireId, 'Partenaire');
   if (!UUID.test(champs.commandeId)) throw new ErreurIntrouvable('Commande introuvable.');
   if (!staff.email) throw new ErreurMetier('E-mail du staff inconnu : proposition impossible.');
+  const derogation = champs.derogationPaiementMotif?.trim() || null;
+  if (derogation && !peut(staff.role, 'affectations.derogation_paiement')) {
+    throw new ErreurMetier('Affecter une commande non payée est réservé à l’administration.');
+  }
 
   await verifierAffectation(champs.partenaireId, null);
+  // Le travail (et donc la quantité de base dérivée) est lu en base, jamais dans le formulaire.
+  const travail = await decrireTravail(champs.objet, champs.commandeId, champs.tacheId ?? null, champs.devisId ?? null);
+  if (!travail) throw new ErreurIntrouvable('Travail introuvable pour cette commande.');
   const tarifs = champs.tarifId ? await tarifsPartenaireAffectables(champs.partenaireId) : [];
-  const valide = validerProposition(champs, tarifs);
+  const valide = validerProposition(champs, tarifs, { travail, peutCouts: peut(staff.role, 'affectations.couts') });
 
+  // Libellé, support, quantité et surface : décrits par la base (description_travail).
   const donnees = {
-    libelle: champs.libelle.trim(),
-    support: champs.support ?? null,
-    quantite: champs.quantite ?? null,
-    unite: champs.unite ?? null,
-    surface_m2: champs.surfaceM2 ?? null,
-    details: {},
     instructions: champs.instructions?.trim() || null,
+    // La base n'en tient compte que si la commande n'est pas payée (et l'exige alors).
+    derogation_paiement_motif: derogation,
     priorite: champs.priorite,
     date_debut_prevue: champs.dateDebutPrevue ?? null,
     date_fin_prevue: champs.dateFinPrevue ?? null,
@@ -309,6 +376,14 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
   });
   if (error) traduire(error);
   const id = data as string;
+  // Montant et prix unitaire figés par la base (montant_tarif, migration 20261203120300) : c'est
+  // l'instantané, et non l'aperçu du serveur, que l'audit retient.
+  const { data: fige, error: e1 } = await db()
+    .from('affectations_production')
+    .select('montant_fcfa, quantite_base, tarif_prix_unitaire_fcfa, derogation_paiement_motif')
+    .eq('id', id)
+    .maybeSingle();
+  if (e1) console.error('Instantané de l’affectation non relu :', e1.message);
 
   const fichiers = (champs.fichiers ?? []).filter((f) => UUID.test(f));
   if (fichiers.length) {
@@ -331,12 +406,23 @@ export async function proposerAffectation(staff: Staff, champs: PropositionAffec
       tache_id: champs.tacheId ?? null,
       devis_id: champs.devisId ?? null,
       partenaire_id: champs.partenaireId,
-      montant_fcfa: valide.montantFcfa,
+      montant_fcfa: fige?.montant_fcfa ?? valide.montantFcfa,
+      quantite_base: fige?.quantite_base ?? valide.quantiteBase,
+      prix_unitaire_fcfa: fige?.tarif_prix_unitaire_fcfa ?? null,
       tarif_id: valide.tarifId,
       tarif_source: valide.tarifSource,
       fichiers,
     },
   });
+  if (fige?.derogation_paiement_motif) {
+    await journaliser({
+      staff,
+      action: 'AFFECTATION_DEROGATION_PAIEMENT',
+      entite: 'affectation',
+      entiteId: id,
+      apres: { commande_id: champs.commandeId, motif: fige.derogation_paiement_motif },
+    });
+  }
   await notifierEvenementAffectation(id, 'PROPOSEE');
   return id;
 }
@@ -355,6 +441,50 @@ export async function annulerAffectation(staff: Staff, id: string, motif: string
   if (error) traduire(error);
   await journaliser({ staff, action: 'AFFECTATION_ANNULEE', entite: 'affectation', entiteId: id, apres: { motif: texte } });
   await notifierEvenementAffectation(id, 'ANNULEE', { motif: texte });
+}
+
+/**
+ * Affectations encore actives (PROPOSEE ou ACCEPTEE) d'une commande ou d'une tâche. À lire AVANT
+ * une transition que la base peut répercuter (commande annulée ou remboursée, tâche annulée :
+ * migration 20261203120000), pour prévenir ensuite l'atelier.
+ */
+export async function affectationsActives(filtre: { commandeId: string } | { tacheId: string }): Promise<string[]> {
+  const [colonne, valeur] = 'commandeId' in filtre ? ['commande_id', filtre.commandeId] : ['tache_id', filtre.tacheId];
+  verifierId(valeur);
+  const { data, error } = await db()
+    .from('affectations_production')
+    .select('id')
+    .eq(colonne, valeur)
+    .in('statut', ['PROPOSEE', 'ACCEPTEE']);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as { id: string }[]).map((l) => l.id);
+}
+
+/**
+ * Après une annulation faite par la base en cascade : audit et e-mail d'annulation à l'atelier,
+ * comme pour une annulation manuelle. Best-effort : la transition est déjà enregistrée, une
+ * erreur ici ne doit pas la faire passer pour un échec. Renvoie le nombre d'affectations annulées.
+ */
+export async function signalerAnnulationsCascade(staff: Staff, ids: readonly string[]): Promise<number> {
+  if (!ids.length) return 0;
+  try {
+    const { data, error } = await db()
+      .from('affectations_production')
+      .select('id, statut, motif_annulation')
+      .in('id', [...ids]);
+    if (error) throw new Error(error.message);
+    const annulees = ((data ?? []) as { id: string; statut: string; motif_annulation: string | null }[]).filter(
+      (a) => a.statut === 'ANNULEE',
+    );
+    for (const a of annulees) {
+      await journaliser({ staff, action: 'AFFECTATION_ANNULEE', entite: 'affectation', entiteId: a.id, apres: { motif: a.motif_annulation, cascade: true } });
+      await notifierEvenementAffectation(a.id, 'ANNULEE', { motif: a.motif_annulation });
+    }
+    return annulees.length;
+  } catch (erreur) {
+    console.error('Annulation en cascade non signalée :', erreur instanceof Error ? erreur.message : erreur);
+    return 0;
+  }
 }
 
 /**

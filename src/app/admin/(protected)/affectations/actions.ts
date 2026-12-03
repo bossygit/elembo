@@ -112,11 +112,8 @@ export async function proposerAffectationAction(formData: FormData): Promise<voi
       montantFcfa: entierChamp(formData.get('montant_fcfa')),
       tarifSource: source as (typeof SOURCES_TARIF)[number]['id'],
       tarifMotif: texteChamp(formData.get('tarif_motif'), 1000) || null,
-      libelle: texteChamp(formData.get('libelle'), 200),
-      support: texteChamp(formData.get('support'), 40) || null,
-      quantite: entierChamp(formData.get('quantite')),
-      unite: texteChamp(formData.get('unite'), 20) || null,
-      surfaceM2: nombre(formData.get('surface_m2')),
+      derogationPaiementMotif: texteChamp(formData.get('derogation_paiement_motif'), 1000) || null,
+      // Libellé, support, quantité et surface ne sont pas lus ici : la base décrit le travail.
       instructions: texteChamp(formData.get('instructions'), 4000) || null,
       priorite: priorite as (typeof PRIORITES_AFFECTATION)[number]['id'],
       dateDebutPrevue: debut,

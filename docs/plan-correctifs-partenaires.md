@@ -1,6 +1,6 @@
 # Elembo Partners — correctifs avant les premières commandes réelles
 
-**Statut : plan validé le 3 décembre 2026, exécuté bloc par bloc sur `fix/partenaires-bloquants`.**
+**Statut : sept blocs livrés et vérifiés en local le 3 décembre 2026 sur `fix/partenaires-bloquants` (non poussée). Aucune migration distante, aucun déploiement.**
 Origine : audit de sécurité et de cohérence métier du 2 décembre 2026 (commit `0ef55d0` de `main`).
 Références : `docs/elembo-partners.md` (Lot 1), `docs/plan-lot-2.md` (Lot 2, affectations).
 
@@ -242,4 +242,56 @@ Tests : `tests/correctifsPurge.test.ts` (6) ; script SQL §7.1 à 7.3 — échou
 rejoué. `supabase/tests/affectations.sql` §9 : le logo du dossier purgé est daté d'il y a 91 jours
 (un dépôt du jour compte désormais comme activité). `tsc` OK, `vitest` 1 227 OK, ESLint OK sur les
 fichiers modifiés, 6 scripts SQL OK.
+
+## 7. Rapport final (03/12/2026)
+
+**Commits** (un par bloc, chacun réversible par `git revert` + son script de retour arrière) :
+`90e4031` plan · `a5f61fc` bloc 1 · `302f8be` bloc 2 · `d6c8318` bloc 3 · `59e5542` bloc 4 ·
+`421abb2` bloc 5 · `623b930` bloc 6 · bloc 7 (dernier commit de code).
+36 fichiers, dont 7 migrations, 7 retours arrière, 1 script SQL de recette et 7 fichiers de tests Vitest.
+
+**Vérifications finales** (base locale `supabase_db_elembo`, Postgres 17) :
+
+- les 7 retours arrière rejoués dans l'ordre inverse : base revenue à l'état de `main`, les cinq
+  scripts SQL historiques passent, `correctifs_partenaires.sql` échoue (attendu) ;
+- les 7 migrations réappliquées dans l'ordre : les six scripts SQL passent ;
+- `npx tsc --noEmit` : OK ; `npx vitest run` : 1 227 tests OK, 32 ignorés (les 5 fichiers
+  d'intégration qui exigent `SUPABASE_TEST_*`, inchangés) ; ESLint : OK sur les fichiers modifiés ;
+  `next build` : OK.
+
+**Changements visibles pour les équipes** :
+
+- une commande payée annulée (remboursement) arrête automatiquement le travail confié à l'atelier,
+  qui reçoit l'e-mail d'annulation ;
+- l'impression d'une banderole se propose depuis sa fiche (admin, commercial) et plus depuis le
+  dossier de production : le rôle `atelier` ne la propose plus ;
+- la quantité de base est celle du travail ; la modifier, ou appliquer un tarif au mètre linéaire,
+  par lot ou à l'heure, est réservé à admin et finance, avec un motif ;
+- un forfait n'est plus multiplié par la surface ; l'arrondi ne surfacture plus 100 FCFA ;
+- atelier et commercial ne voient plus aucun prix négocié, ni à l'écran ni dans la page envoyée ;
+- une commande non payée ne s'affecte qu'avec une dérogation motivée de l'administration.
+
+**Risques résiduels** :
+
+- coût estimé des banderoles (`coutGrandFormat.ts`) avec l'ancien arrondi (écart de 100 FCFA
+  possible avec l'affectation) ;
+- `partenaires.tarifs` (ancien prix au m²) et `travaux_production.cout_fcfa` restent lisibles par
+  tout le personnel via l'API ;
+- une affectation acceptée d'une commande livrée puis remboursée reste `ACCEPTEE` (choix assumé) ;
+- points de l'audit hors de ce chantier : §5 ci-dessus (dont la validation d'un tarif sans
+  contrôle de version et la robustesse générale du cron) ;
+- tests d'intégration Supabase (`SUPABASE_TEST_*`) toujours ignorés en local : la sécurité des
+  parcours repose sur `supabase/tests/*.sql`, à exécuter sur staging avant production.
+
+**Mise en service — à faire seulement après validation explicite** :
+
+1. relecture des 8 commits ; `push` de la branche et ouverture d'une pull request ;
+2. sauvegarde du schéma et des données de staging puis de production (script existant) ;
+3. staging : `supabase db push` des 7 migrations (dans l'ordre), puis
+   `supabase/tests/correctifs_partenaires.sql`, `affectations.sql` et `elembo_partners.sql` à
+   distance ; vérifier qu'il ne reste rien (tout est en `ROLLBACK`) ;
+4. preview Vercel branchée sur staging : parcours proposition → acceptation → remboursement,
+   banderole, commande non payée (admin / commercial) ;
+5. production : migrations **avant** le déploiement du code (le code appelle `description_travail`,
+   `brouillon_purgeable` et `archiver_brouillon(…, p_jours)`), puis fusion dans `main`.
 

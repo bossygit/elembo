@@ -446,6 +446,131 @@ begin
 end;
 $$;
 
+/* ========================== bloc 5 : confidentialité des montants (RLS) ==== */
+
+do $$
+declare
+  b record;
+begin
+  select * into b from pg_temp.banderole('CORR-0501');
+  perform set_config('test.aff_tarif',
+    pg_temp.proposer_tarif('BANDEROLE', b.commande_id, null, b.devis_id, 'm2', 6, 0, '{}'::jsonb)::text, true);
+end;
+$$;
+
+-- Lecture d'une affectation au portail : montant et prix unitaire visibles ?
+create function pg_temp.vue_portail(out montant integer, out prix integer, out trouvee boolean)
+language plpgsql as $$
+declare
+  v_id uuid := current_setting('test.aff_tarif')::uuid;
+begin
+  select m.montant_fcfa, m.tarif_prix_unitaire_fcfa into montant, prix from public.mes_affectations() m where m.id = v_id;
+  trouvee := found;
+  if trouvee and exists (
+    select 1 from public.mon_affectation(v_id) f
+     where f.montant_fcfa is distinct from montant or f.tarif_prix_unitaire_fcfa is distinct from prix
+  ) then
+    raise exception 'mes_affectations et mon_affectation divergent';
+  end if;
+end;
+$$;
+
+-- 5.1 Staff atelier et commercial : aucune lecture directe des affectations (montants).
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-00000000a701","role":"authenticated","app_metadata":{"role":"atelier"}}', true);
+set local role authenticated;
+do $$ begin
+  if (select count(*) from public.affectations_production) <> 0 then
+    raise exception '5.1 : le rôle atelier lit les montants des affectations';
+  end if;
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-00000000c001","role":"authenticated","app_metadata":{"role":"commercial"}}', true);
+set local role authenticated;
+do $$ begin
+  if (select count(*) from public.affectations_production) <> 0 then
+    raise exception '5.1 : le rôle commercial lit les montants des affectations';
+  end if;
+end $$;
+reset role;
+
+-- 5.2 Finance et admin : lecture conservée.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-00000000f101","role":"authenticated","app_metadata":{"role":"finance"}}', true);
+set local role authenticated;
+do $$ begin
+  if not exists (select 1 from public.affectations_production where id = current_setting('test.aff_tarif')::uuid and montant_fcfa = 12000) then
+    raise exception '5.2 : la finance ne lit plus les montants';
+  end if;
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-00000000ad01","role":"authenticated","app_metadata":{"role":"admin"}}', true);
+set local role authenticated;
+do $$ begin
+  if (select count(*) from public.affectations_production) = 0 then
+    raise exception '5.2 : l''admin ne lit plus les affectations';
+  end if;
+end $$;
+reset role;
+
+-- 5.3 Responsable de A : montant et prix unitaire visibles ; aucune lecture ni écriture directe.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-0000000000a1","role":"authenticated","app_metadata":{}}', true);
+set local role authenticated;
+do $$
+declare
+  v record;
+  v_echec boolean := false;
+begin
+  select * into v from pg_temp.vue_portail();
+  if not v.trouvee or v.montant <> 12000 or v.prix <> 2000 then
+    raise exception '5.3 : le responsable ne voit pas montant et prix (% / %)', v.montant, v.prix;
+  end if;
+  if (select count(*) from public.affectations_production) <> 0 then
+    raise exception '5.3 : lecture directe de la table par un atelier';
+  end if;
+  begin
+    update public.affectations_production set montant_fcfa = 1 where id = current_setting('test.aff_tarif')::uuid;
+  exception when insufficient_privilege then v_echec := true;
+  end;
+  if not v_echec then raise exception '5.3 : écriture directe possible depuis le portail'; end if;
+end $$;
+reset role;
+
+-- 5.4 Opérateurs PRODUCTION et LECTURE de A : ni montant ni prix unitaire.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-0000000000a2","role":"authenticated","app_metadata":{}}', true);
+set local role authenticated;
+do $$
+declare v record;
+begin
+  select * into v from pg_temp.vue_portail();
+  if not v.trouvee then raise exception '5.4 : l''opérateur PRODUCTION ne voit pas le travail'; end if;
+  if v.montant is not null or v.prix is not null then
+    raise exception '5.4 : l''opérateur PRODUCTION voit montant ou prix (% / %)', v.montant, v.prix;
+  end if;
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-0000000000a3","role":"authenticated","app_metadata":{}}', true);
+set local role authenticated;
+do $$
+declare v record;
+begin
+  select * into v from pg_temp.vue_portail();
+  if not v.trouvee then raise exception '5.4 : le compte LECTURE ne voit pas le travail'; end if;
+  if v.montant is not null or v.prix is not null then
+    raise exception '5.4 : le compte LECTURE voit montant ou prix (% / %)', v.montant, v.prix;
+  end if;
+end $$;
+reset role;
+
+-- 5.5 Atelier B : rien de A.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-0000000000b1","role":"authenticated","app_metadata":{}}', true);
+set local role authenticated;
+do $$
+declare v record;
+begin
+  select * into v from pg_temp.vue_portail();
+  if v.trouvee then raise exception '5.5 : l''atelier B lit un travail de A'; end if;
+end $$;
+reset role;
+
 -- [blocs suivants]
 
 rollback;

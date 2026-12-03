@@ -96,7 +96,7 @@ export default async function PageDossierProduction({
   ]);
   if (!dossier) notFound();
   const [tarifsAffectation, descriptions] = await Promise.all([
-    tarifsParPartenaire(partenaires),
+    tarifsParPartenaire(partenaires, peut(staff.role, 'affectations.couts')),
     // Travail tel que la base le décrit (quantité de base dérivée), pour l'aperçu du formulaire.
     Promise.all(dossier.commande.travaux.map(async (t) => [t.id, await decrireTravail('TACHE_PRODUCTION', id, t.id, null)] as const)),
   ]);

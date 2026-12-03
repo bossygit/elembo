@@ -102,7 +102,7 @@ export default async function PageBanderole({
     d.commande ? affectationsDeCommande(d.commande.id) : Promise.resolve([]),
     d.commande ? fichiersPartageables(d.commande.id) : Promise.resolve([]),
   ]);
-  const tarifsAffectation = await tarifsParPartenaire(partenaires);
+  const tarifsAffectation = await tarifsParPartenaire(partenaires, peut(staff.role, 'affectations.couts'));
 
   const chiffrer = peut(staff.role, 'grand_format.chiffrer');
   const voirCouts = peut(staff.role, 'grand_format.couts');

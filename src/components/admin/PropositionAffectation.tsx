@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { proposerAffectationAction } from '@/app/admin/(protected)/affectations/actions';
-import { PRIORITES_AFFECTATION, calculerMontant, quantiteDeBase, type ObjetAffectation, type TarifAffectation } from '@/lib/partenaires/affectations';
+import { PRIORITES_AFFECTATION, calculerMontant, quantiteDeBase, type ObjetAffectation, type TarifFormulaire } from '@/lib/partenaires/affectations';
 
 const champ = 'mt-1 block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-encre shadow-sm outline-none focus:border-encre focus:ring-2 focus:ring-encre/10';
 const libelle = 'block text-xs font-medium text-neutral-600';
@@ -40,7 +40,7 @@ export function PropositionAffectation({
   dateFinPrevue?: string | null;
   suite: string;
   partenaires: { id: string; nom: string }[];
-  tarifs: Record<string, TarifAffectation[]>;
+  tarifs: Record<string, TarifFormulaire[]>;
   fichiers: FichierProposition[];
   peutCouts: boolean;
 }) {
@@ -56,7 +56,11 @@ export function PropositionAffectation({
   const saisie = quantiteBase.trim() ? Number(quantiteBase.replace(',', '.')) : null;
   const quantiteEffective = saisie ?? derivee;
   const motifQuantite = Boolean(tarif) && (derivee === null || (saisie !== null && saisie !== derivee));
-  const calcul = tarif && quantiteEffective !== null && quantiteEffective > 0 ? calculerMontant(tarif, quantiteEffective) : null;
+  // Aperçu du montant : seulement avec la permission « coûts » (les prix ne sont transmis qu'alors).
+  const calcul =
+    peutCouts && tarif?.prix && quantiteEffective !== null && quantiteEffective > 0
+      ? calculerMontant({ modeCalcul: tarif.modeCalcul, ...tarif.prix }, quantiteEffective)
+      : null;
 
   return (
     <form action={proposerAffectationAction} className="mt-3 rounded-lg border border-dashed border-neutral-300 bg-neutral-50/60 p-3">

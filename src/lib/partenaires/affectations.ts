@@ -129,6 +129,21 @@ export function depuisVersionTarif(v: VersionTarif): TarifAffectation {
   };
 }
 
+/**
+ * Tarif tel que le formulaire de proposition (composant client) le reçoit. Les prix et paliers
+ * négociés sont CONFIDENTIELS (admin et finance, décision P3) : ils ne sont transmis qu'avec la
+ * permission `affectations.couts`. Sans elle, le navigateur ne reçoit que de quoi choisir le
+ * tarif et afficher la quantité tirée du travail ; le montant est calculé par la base.
+ */
+export type TarifFormulaire = Pick<TarifAffectation, 'id' | 'nom' | 'version' | 'modeCalcul'> & {
+  prix?: Pick<TarifAffectation, 'prixFcfa' | 'paliers'>;
+};
+
+export function tarifPourFormulaire(t: TarifAffectation, avecPrix: boolean): TarifFormulaire {
+  const visible = { id: t.id, nom: t.nom, version: t.version, modeCalcul: t.modeCalcul };
+  return avecPrix ? { ...visible, prix: { prixFcfa: t.prixFcfa, paliers: t.paliers } } : visible;
+}
+
 /** Un tarif est utilisable s'il est validé et en vigueur à la date donnée (`YYYY-MM-DD`). */
 export function tarifEnVigueur(v: Pick<VersionTarif, 'valide_du' | 'valide_jusquau'>, aujourdhui: string): boolean {
   return (v.valide_du === null || v.valide_du <= aujourdhui) && (v.valide_jusquau === null || v.valide_jusquau >= aujourdhui);

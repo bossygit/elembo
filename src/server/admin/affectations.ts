@@ -19,7 +19,9 @@ import {
   type PrioriteAffectation,
   type SourceTarif,
   type TarifAffectation,
+  type TarifFormulaire,
   type TravailAffecte,
+  tarifPourFormulaire,
 } from '@/lib/partenaires/affectations';
 import { notifierEvenementAffectation } from '@/server/affectations/notifications';
 import type { Staff } from './acces';
@@ -177,12 +179,17 @@ export async function affectationsDeCommande(commandeId: string): Promise<Affect
   return (data ?? []) as unknown as AffectationCourte[];
 }
 
-/** Tarifs validés en vigueur, par atelier — pour le sélecteur du formulaire. */
+/**
+ * Tarifs validés en vigueur, par atelier — pour le sélecteur du formulaire (composant client).
+ * Prix et paliers seulement si `avecPrix` (permission `affectations.couts`) : sinon ils ne
+ * quittent jamais le serveur.
+ */
 export async function tarifsParPartenaire(
   partenaires: readonly { id: string }[],
-): Promise<Record<string, TarifAffectation[]>> {
+  avecPrix: boolean,
+): Promise<Record<string, TarifFormulaire[]>> {
   const entrees = await Promise.all(
-    partenaires.map(async (p) => [p.id, await tarifsPartenaireAffectables(p.id)] as const),
+    partenaires.map(async (p) => [p.id, (await tarifsPartenaireAffectables(p.id)).map((t) => tarifPourFormulaire(t, avecPrix))] as const),
   );
   return Object.fromEntries(entrees);
 }

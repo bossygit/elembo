@@ -203,3 +203,18 @@ forfait mal calculé (300000) »), passe avec ; retour arrière rejoué. `tsc` O
 Risque résiduel : le coût estimé d'une banderole (`src/lib/partenaires/coutGrandFormat.ts`) garde
 l'arrondi naïf (écart possible de 100 FCFA avec l'affectation) ; à aligner dans un prochain lot.
 
+**Bloc 5 — confidentialité des prix et montants (03/12/2026).** Migration
+`20261203120400_affectations_confidentialite.sql` + retour arrière : lecture directe de
+`affectations_production` réservée à admin et finance ; `mes_affectations()` et `mon_affectation()`
+masquent le prix unitaire hors `RESPONSABLE`. Serveur : `tarifPourFormulaire` /
+`tarifsParPartenaire(partenaires, avecPrix)` — sans `affectations.couts`, le composant client ne
+reçoit ni prix, ni paliers, ni conditions, et n'affiche aucun montant.
+Tests : `tests/correctifsConfidentialite.test.ts` (8) ; script SQL §5.1 à 5.5 (sessions simulées :
+staff atelier, commercial, finance, admin ; responsable, production et lecture de A ; atelier B ;
+écriture directe refusée) — échoue sans la migration (« 5.1 : le rôle atelier lit les montants
+des affectations »), passe avec ; retour arrière rejoué. `tsc` OK, `vitest` 1 215 OK, 6 scripts
+SQL OK.
+Risque résiduel (hors audit) : la lecture directe de `partenaires` (dont l'ancien prix au m²
+`tarifs`) et de `travaux_production.cout_fcfa` reste ouverte à tout le personnel par l'API ; même
+traitement à prévoir.
+

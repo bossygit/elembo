@@ -220,8 +220,9 @@ begin
   execute 'alter table public.partenaires disable trigger partenaires_maj_le';
   update public.partenaires set maj_le = now() - interval '91 days' where id = v_p;
   execute 'alter table public.partenaires enable trigger partenaires_maj_le';
-  insert into public.partenaire_fichiers (partenaire_id, type_fichier, chemin, type_mime, taille_octets)
-  values (v_p, 'LOGO', v_p::text || '/logo/test.png', 'image/png', 100);
+  -- Fichier déposé il y a 91 jours : un dépôt récent compterait comme activité (correctif bloc 7).
+  insert into public.partenaire_fichiers (partenaire_id, type_fichier, chemin, type_mime, taille_octets, cree_le)
+  values (v_p, 'LOGO', v_p::text || '/logo/test.png', 'image/png', 100, now() - interval '91 days');
   if not exists (select 1 from public.brouillons_abandonnes(90) where id = v_p) then
     raise exception '9 : brouillon abandonné non détecté';
   end if;

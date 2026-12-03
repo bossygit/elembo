@@ -230,3 +230,16 @@ finance) ; script SQL §6.1 à 6.5 — échoue sans la migration (« 6.1 : comma
 sans dérogation »), passe avec ; retour arrière rejoué. `tsc` OK, `vitest` 1 221 OK, 6 scripts
 SQL OK.
 
+**Bloc 7 — purge des brouillons (03/12/2026).** Migration
+`20261203120600_partenaires_purge_activite.sql` + retour arrière : `derniere_activite_partenaire()`
+(fiche, machines, capacités, services, tarifs, fichiers, disponibilités, invitations, connexions des
+membres), `brouillon_purgeable()`, `brouillons_abandonnes()` et `archiver_brouillon(…, p_jours)`
+qui revérifie sous verrou. Serveur (`entretien.ts`) : revérification juste avant la suppression
+des fichiers du bucket ; un dossier en échec n'interrompt plus la purge des autres ni l'envoi des
+notifications du cron.
+Tests : `tests/correctifsPurge.test.ts` (6) ; script SQL §7.1 à 7.3 — échoue sans la migration
+(« 7.1 : dossier actif (machine récente) proposé à la purge »), passe avec ; retour arrière
+rejoué. `supabase/tests/affectations.sql` §9 : le logo du dossier purgé est daté d'il y a 91 jours
+(un dépôt du jour compte désormais comme activité). `tsc` OK, `vitest` 1 227 OK, ESLint OK sur les
+fichiers modifiés, 6 scripts SQL OK.
+

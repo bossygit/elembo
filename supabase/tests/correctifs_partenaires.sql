@@ -644,6 +644,56 @@ begin
 end;
 $$;
 
+/* =============================== bloc 7 : purge des brouillons (point 10) ==== */
+
+insert into auth.users (id, email, email_confirmed_at, raw_app_meta_data) values
+  ('00000000-0000-4000-c000-0000000000d1', 'c-d1@exemple.invalid', now(), '{}');
+
+do $$
+declare
+  v_p uuid;
+  v_echec boolean;
+begin
+  select partenaire_id into v_p from public.creer_partenaire_inscription(
+    '00000000-0000-4000-c000-0000000000d1', 'Brouillon en cours', '060100009');
+  execute 'alter table public.partenaires disable trigger partenaires_maj_le';
+  update public.partenaires set maj_le = now() - interval '120 days' where id = v_p;
+  execute 'alter table public.partenaires enable trigger partenaires_maj_le';
+
+  -- 7.1 Fiche ancienne, mais machine ajoutée aujourd'hui : dossier actif, pas de purge.
+  insert into public.partenaire_machines (partenaire_id, famille, type_machine, nom)
+  values (v_p, 'GRAND_FORMAT', 'ECO_SOLVANT', 'Traceur ajouté aujourd''hui');
+  if exists (select 1 from public.brouillons_abandonnes(90) where id = v_p) then
+    raise exception '7.1 : dossier actif (machine récente) proposé à la purge';
+  end if;
+  v_echec := false;
+  begin
+    perform public.archiver_brouillon(v_p, 'Purge de test');
+  exception when others then v_echec := sqlerrm like 'Dossier non purgeable%';
+  end;
+  if not v_echec then raise exception '7.1 : archiver_brouillon a purgé un dossier actif'; end if;
+
+  -- 7.2 Machine ancienne aussi, mais le responsable s'est connecté hier : toujours actif.
+  execute 'alter table public.partenaire_machines disable trigger partenaire_machines_maj_le';
+  update public.partenaire_machines set maj_le = now() - interval '120 days' where partenaire_id = v_p;
+  execute 'alter table public.partenaire_machines enable trigger partenaire_machines_maj_le';
+  update auth.users set last_sign_in_at = now() - interval '1 day' where id = '00000000-0000-4000-c000-0000000000d1';
+  if public.brouillon_purgeable(v_p, 90) then
+    raise exception '7.2 : connexion récente ignorée par la purge';
+  end if;
+
+  -- 7.3 Plus aucune activité depuis 120 jours : purgeable et archivé.
+  update auth.users set last_sign_in_at = now() - interval '120 days' where id = '00000000-0000-4000-c000-0000000000d1';
+  if not exists (select 1 from public.brouillons_abandonnes(90) where id = v_p) then
+    raise exception '7.3 : dossier réellement abandonné non détecté';
+  end if;
+  perform public.archiver_brouillon(v_p, 'Purge de test');
+  if (select statut from public.partenaires where id = v_p) <> 'ARCHIVE' then
+    raise exception '7.3 : dossier abandonné non archivé';
+  end if;
+end;
+$$;
+
 -- [blocs suivants]
 
 rollback;

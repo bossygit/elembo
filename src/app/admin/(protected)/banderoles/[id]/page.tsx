@@ -21,7 +21,7 @@ import {
   supportParId,
   surfaceM2,
 } from '@/lib/grand-format/catalogue';
-import { suiviAffectations } from '@/lib/partenaires/affectations';
+import { commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
 import { MESSAGES_SANS_ESTIMATION, type RaisonSansEstimation } from '@/lib/grand-format/estimation';
 import { modelePrincipal } from '@/lib/grand-format/modeles';
 import {
@@ -102,7 +102,7 @@ export default async function PageBanderole({
     d.commande ? affectationsDeCommande(d.commande.id) : Promise.resolve([]),
     d.commande ? fichiersPartageables(d.commande.id) : Promise.resolve([]),
   ]);
-  const tarifsAffectation = await tarifsParPartenaire(partenaires);
+  const tarifsAffectation = await tarifsParPartenaire(partenaires, peut(staff.role, 'affectations.couts'));
 
   const chiffrer = peut(staff.role, 'grand_format.chiffrer');
   const voirCouts = peut(staff.role, 'grand_format.couts');
@@ -133,6 +133,8 @@ export default async function PageBanderole({
       tarifs={tarifsAffectation}
       fichiers={fichiersAffectation.map((f) => ({ id: f.id, nom: f.nom, type_fichier: f.type_fichier }))}
       peutCouts={peutCoutsAffectation}
+      commandePayee={commandePayee(d.commande.statut)}
+      peutDeroger={peut(staff.role, 'affectations.derogation_paiement')}
     />
   ) : null;
   // Coût d'impression : tarif négocié VALIDÉ et en vigueur (Elembo Partners), sinon ancien prix de la fiche.

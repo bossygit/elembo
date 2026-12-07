@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { proposerAffectationAction } from '@/app/admin/(protected)/affectations/actions';
-import { PRIORITES_AFFECTATION, calculerMontant, type ObjetAffectation, type TarifAffectation } from '@/lib/partenaires/affectations';
+import { PRIORITES_AFFECTATION, calculerMontant, quantiteDeBase, type ObjetAffectation, type TarifFormulaire } from '@/lib/partenaires/affectations';
 
 const champ = 'mt-1 block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-encre shadow-sm outline-none focus:border-encre focus:ring-2 focus:ring-encre/10';
 const libelle = 'block text-xs font-medium text-neutral-600';
@@ -27,6 +27,8 @@ export function PropositionAffectation({
   tarifs,
   fichiers,
   peutCouts,
+  commandePayee,
+  peutDeroger,
 }: {
   objet: ObjetAffectation;
   commandeId: string;
@@ -40,19 +42,30 @@ export function PropositionAffectation({
   dateFinPrevue?: string | null;
   suite: string;
   partenaires: { id: string; nom: string }[];
-  tarifs: Record<string, TarifAffectation[]>;
+  tarifs: Record<string, TarifFormulaire[]>;
   fichiers: FichierProposition[];
   peutCouts: boolean;
+  /** Commande payée (statuts PAYEE → LIVREE) ; sinon, dérogation motivée de l'administration. */
+  commandePayee: boolean;
+  peutDeroger: boolean;
 }) {
   const [partenaireId, setPartenaireId] = useState('');
   const [tarifId, setTarifId] = useState('');
-  const [quantiteBase, setQuantiteBase] = useState(surfaceM2 !== null ? String(surfaceM2) : quantite !== null ? String(quantite) : '');
+  // Vide = la quantité que le mode du tarif tire du travail (décidée par le serveur et la base).
+  const [quantiteBase, setQuantiteBase] = useState('');
   const [source, setSource] = useState('MANUEL');
 
   const tarifsPartenaire = partenaireId ? (tarifs[partenaireId] ?? []) : [];
   const tarif = tarifsPartenaire.find((t) => t.id === tarifId) ?? null;
-  const quantiteNum = Number(quantiteBase.replace(',', '.'));
-  const calcul = tarif && quantiteNum > 0 ? calculerMontant(tarif, quantiteNum) : null;
+  const derivee = tarif ? quantiteDeBase(tarif.modeCalcul, { quantite, surfaceM2 }) : null;
+  const saisie = quantiteBase.trim() ? Number(quantiteBase.replace(',', '.')) : null;
+  const quantiteEffective = saisie ?? derivee;
+  const motifQuantite = Boolean(tarif) && (derivee === null || (saisie !== null && saisie !== derivee));
+  // Aperçu du montant : seulement avec la permission « coûts » (les prix ne sont transmis qu'alors).
+  const calcul =
+    peutCouts && tarif?.prix && quantiteEffective !== null && quantiteEffective > 0
+      ? calculerMontant({ modeCalcul: tarif.modeCalcul, ...tarif.prix }, quantiteEffective)
+      : null;
 
   return (
     <form action={proposerAffectationAction} className="mt-3 rounded-lg border border-dashed border-neutral-300 bg-neutral-50/60 p-3">
@@ -60,14 +73,15 @@ export function PropositionAffectation({
       <input type="hidden" name="commande_id" value={commandeId} />
       <input type="hidden" name="tache_id" value={tacheId ?? ''} />
       <input type="hidden" name="devis_id" value={devisId ?? ''} />
-      <input type="hidden" name="libelle" value={libelleTravail} />
-      <input type="hidden" name="support" value={support ?? ''} />
-      <input type="hidden" name="quantite" value={quantite ?? ''} />
-      <input type="hidden" name="unite" value={unite ?? ''} />
-      <input type="hidden" name="surface_m2" value={surfaceM2 ?? ''} />
       <input type="hidden" name="suite" value={suite} />
 
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Proposer à un atelier</p>
+      <p className="mb-2 text-xs text-neutral-600">
+        {libelleTravail}
+        {support ? ` · ${support}` : ''}
+        {quantite !== null ? ` · ${quantite} ${unite === 'PIECE' ? 'pièce(s)' : (unite ?? '')}` : ''}
+        {surfaceM2 !== null ? ` · ${surfaceM2.toLocaleString('fr-FR')} m²` : ''}
+      </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={libelle}>
           Atelier
@@ -111,17 +125,35 @@ export function PropositionAffectation({
           </select>
         </label>
 
-        <label className={libelle}>
-          Quantité de base {surfaceM2 !== null ? '(m²)' : unite ? `(${unite})` : ''}
-          <input
-            name="quantite_base"
-            required={Boolean(tarif)}
-            value={quantiteBase}
-            onChange={(e) => setQuantiteBase(e.target.value)}
-            inputMode="decimal"
-            className={champ}
-          />
-        </label>
+        {tarif ? (
+          peutCouts ? (
+            <label className={libelle}>
+              Quantité de base ({tarif.modeCalcul})
+              <input
+                name="quantite_base"
+                required={derivee === null}
+                value={quantiteBase}
+                placeholder={derivee !== null ? `${derivee.toLocaleString('fr-FR')} (tirée du travail)` : 'À saisir'}
+                onChange={(e) => setQuantiteBase(e.target.value)}
+                inputMode="decimal"
+                className={champ}
+              />
+            </label>
+          ) : (
+            <p className={`${libelle} self-end`}>
+              Quantité de base :{' '}
+              {derivee !== null
+                ? `${derivee.toLocaleString('fr-FR')} (tirée du travail)`
+                : 'ce tarif demande une quantité saisie par l’administration ou la finance.'}
+            </p>
+          )
+        ) : null}
+        {motifQuantite && peutCouts ? (
+          <label className={`${libelle} sm:col-span-2`}>
+            Motif de la quantité saisie (obligatoire)
+            <input name="tarif_motif" maxLength={1000} required className={champ} />
+          </label>
+        ) : null}
 
         {!tarif ? (
           <>
@@ -191,8 +223,21 @@ export function PropositionAffectation({
         </p>
       ) : null}
 
+      {!commandePayee ? (
+        peutDeroger ? (
+          <label className={`${libelle} mt-3 block`}>
+            Commande non payée — motif de la dérogation (obligatoire, tracé au journal)
+            <input name="derogation_paiement_motif" maxLength={1000} required className={champ} />
+          </label>
+        ) : (
+          <p role="alert" className="mt-3 text-xs text-amber-800">
+            Commande non payée : seule l’administration peut la confier à un atelier, avec un motif.
+          </p>
+        )
+      ) : null}
+
       <div className="mt-3">
-        <button type="submit" className={bouton} disabled={!partenaireId}>
+        <button type="submit" className={bouton} disabled={!partenaireId || (!commandePayee && !peutDeroger)}>
           Proposer
         </button>
       </div>

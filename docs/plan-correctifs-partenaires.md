@@ -1,6 +1,6 @@
 # Elembo Partners — correctifs avant les premières commandes réelles
 
-**Statut : sept blocs livrés et vérifiés en local le 3 décembre 2026 sur `fix/partenaires-bloquants` (non poussée). Aucune migration distante, aucun déploiement.**
+**Statut : sept blocs livrés le 3 décembre 2026 sur `fix/partenaires-bloquants`. Migrations appliquées en staging et en production le 7 décembre 2026 (§8) ; code non encore fusionné dans `main`.**
 Origine : audit de sécurité et de cohérence métier du 2 décembre 2026 (commit `0ef55d0` de `main`).
 Références : `docs/elembo-partners.md` (Lot 1), `docs/plan-lot-2.md` (Lot 2, affectations).
 
@@ -295,3 +295,26 @@ fichiers modifiés, 6 scripts SQL OK.
 5. production : migrations **avant** le déploiement du code (le code appelle `description_travail`,
    `brouillon_purgeable` et `archiver_brouillon(…, p_jours)`), puis fusion dans `main`.
 
+## 8. Mise en service des migrations (07/12/2026)
+
+**Staging** (`wbbvpslpagptvlnvhiqo`) : les 7 migrations étaient déjà appliquées (sauvegarde
+`backups/schema|donnees-wbbvpslpagptvlnvhiqo-20261207T082841Z.sql`). Contrôlé en lecture seule :
+version finale de `proposer_affectation` (dérogation, `description_travail`, `montant_tarif`,
+verrou), 7 nouvelles fonctions, colonne `derogation_paiement_motif`, `archiver_brouillon(p_id,
+p_motif, p_jours)`. Recette à distance (`db query --remote`) : `correctifs_partenaires.sql`,
+`affectations.sql` et `elembo_partners.sql` passent ; aucune donnée de test ne subsiste.
+
+**Production** (`ogshtnmbeequefisqwcz`) : sauvegarde du schéma et des données
+(`backups/schema|donnees-ogshtnmbeequefisqwcz-20261207T161603Z.sql`, avec SHA-256), simulation
+(exactement les 7 migrations), puis `supabase db push --remote=ogshtnmbeequefisqwcz`, sans changer
+la liaison de la CLI (toujours sur le staging). Mêmes contrôles qu'en staging, plus : lecture
+directe de `affectations_production` réservée à admin et finance, aucune fonction de service
+exécutable par `anon` ou `authenticated`. Scripts de recette **non exécutés** en production (ils
+créent des comptes fictifs).
+
+**Compatibilité** : le code de `main` en production garde les mêmes signatures
+(`proposer_affectation` inchangée, `archiver_brouillon` gagne un paramètre par défaut). Jusqu'à la
+fusion, il applique déjà les nouvelles règles de la base : une commande non payée ou une quantité de
+base non dérivée y est refusée.
+
+Reste à faire : preview Vercel sur staging (parcours de l'étape 4), puis fusion dans `main`.

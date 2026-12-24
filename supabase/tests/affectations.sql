@@ -91,8 +91,10 @@ begin
   -- 1. Proposition : instantané figé, aucune affectation posée sur la tâche.
   v_aff1 := public.proposer_affectation(
     'TACHE_PRODUCTION', v_cmd, v_t1, null, v_a, v_tarif, 6, 12000, 'TARIF_VALIDE',
+    -- Tâche sans surface en base : la quantité de base saisie est motivée (correctif bloc 3).
     jsonb_build_object('libelle', 'Impression banderole 6 m²', 'support', 'BANDEROLE',
                        'quantite', 1, 'unite', 'M2', 'surface_m2', 6,
+                       'tarif_motif', 'Surface mesurée sur la maquette',
                        'date_fin_prevue', current_date + 5,
                        'details', jsonb_build_object('largeur_mm', 6000, 'hauteur_mm', 1000)),
     '00000000-0000-4000-a000-00000000ad01', 'adm@exemple.invalid');
@@ -181,7 +183,8 @@ begin
   -- 7. Annulation après acceptation : la tâche est libérée.
   v_aff3 := public.proposer_affectation(
     'TACHE_PRODUCTION', v_cmd, v_t3, null, v_a, v_tarif, 2, 4000, 'TARIF_VALIDE',
-    jsonb_build_object('libelle', 'Pose à domicile'), '00000000-0000-4000-a000-00000000ad01', 'adm@exemple.invalid');
+    jsonb_build_object('libelle', 'Pose à domicile', 'tarif_motif', 'Surface posée mesurée sur place'),
+    '00000000-0000-4000-a000-00000000ad01', 'adm@exemple.invalid');
   perform public.ajouter_fichiers_affectation(v_aff3, array[v_f1], '00000000-0000-4000-a000-00000000ad01');
   v_echec := false;
   begin
@@ -217,8 +220,9 @@ begin
   execute 'alter table public.partenaires disable trigger partenaires_maj_le';
   update public.partenaires set maj_le = now() - interval '91 days' where id = v_p;
   execute 'alter table public.partenaires enable trigger partenaires_maj_le';
-  insert into public.partenaire_fichiers (partenaire_id, type_fichier, chemin, type_mime, taille_octets)
-  values (v_p, 'LOGO', v_p::text || '/logo/test.png', 'image/png', 100);
+  -- Fichier déposé il y a 91 jours : un dépôt récent compterait comme activité (correctif bloc 7).
+  insert into public.partenaire_fichiers (partenaire_id, type_fichier, chemin, type_mime, taille_octets, cree_le)
+  values (v_p, 'LOGO', v_p::text || '/logo/test.png', 'image/png', 100, now() - interval '91 days');
   if not exists (select 1 from public.brouillons_abandonnes(90) where id = v_p) then
     raise exception '9 : brouillon abandonné non détecté';
   end if;
@@ -229,8 +233,10 @@ begin
   if exists (select 1 from public.partenaire_utilisateurs where partenaire_id = v_p and actif) then
     raise exception '9 : accès du brouillon encore actif';
   end if;
-  if exists (select 1 from public.partenaire_fichiers where partenaire_id = v_p) then
-    raise exception '9 : fichiers du brouillon encore référencés';
+  -- Les lignes restent : le serveur supprime les objets APRÈS l'archivage, puis ces lignes
+  -- (migration 20261224120000).
+  if not exists (select 1 from public.partenaire_fichiers where partenaire_id = v_p) then
+    raise exception '9 : liste des fichiers à supprimer perdue à l''archivage';
   end if;
 
   perform set_config('test.a', v_a::text, true);

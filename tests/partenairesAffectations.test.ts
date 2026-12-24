@@ -108,7 +108,7 @@ describe('cycle d’une affectation', () => {
 
 describe('calcul du montant d’une affectation', () => {
   it('applique le prix de base à la quantité de base', () => {
-    expect(calculerMontant({ prixFcfa: 2000, paliers: [] }, 6)).toEqual({
+    expect(calculerMontant({ modeCalcul: 'AU_M2', prixFcfa: 2000, paliers: [] }, 6)).toEqual({
       type: 'MONTANT',
       montantFcfa: 12000,
       prixUnitaireFcfa: 2000,
@@ -118,7 +118,7 @@ describe('calcul du montant d’une affectation', () => {
 
   it('applique le palier à la quantité entière supérieure, montant sur la quantité réelle', () => {
     const paliers = [p(1, 5, 2500), p(6, 20, 2200)];
-    expect(calculerMontant({ prixFcfa: null, paliers }, 6.5)).toEqual({
+    expect(calculerMontant({ modeCalcul: 'AU_M2', prixFcfa: null, paliers }, 6.5)).toEqual({
       type: 'MONTANT',
       montantFcfa: 14300,
       prixUnitaireFcfa: 2200,
@@ -127,7 +127,7 @@ describe('calcul du montant d’une affectation', () => {
   });
 
   it('arrondit le montant à la centaine supérieure', () => {
-    expect(calculerMontant({ prixFcfa: 1, paliers: [] }, 1)).toEqual({
+    expect(calculerMontant({ modeCalcul: 'AU_M2', prixFcfa: 1, paliers: [] }, 1)).toEqual({
       type: 'MONTANT',
       montantFcfa: 100,
       prixUnitaireFcfa: 1,
@@ -136,9 +136,9 @@ describe('calcul du montant d’une affectation', () => {
   });
 
   it('refuse une quantité nulle, une négociation et un minimum non atteint', () => {
-    expect(calculerMontant({ prixFcfa: 2000, paliers: [] }, 0)).toMatchObject({ type: 'ERREUR' });
-    expect(calculerMontant({ prixFcfa: null, paliers: [p(51, null, null)] }, 60)).toMatchObject({ type: 'ERREUR' });
-    expect(calculerMontant({ prixFcfa: null, paliers: [p(10, null, 900)] }, 4)).toMatchObject({ type: 'ERREUR' });
+    expect(calculerMontant({ modeCalcul: 'AU_M2', prixFcfa: 2000, paliers: [] }, 0)).toMatchObject({ type: 'ERREUR' });
+    expect(calculerMontant({ modeCalcul: 'AU_M2', prixFcfa: null, paliers: [p(51, null, null)] }, 60)).toMatchObject({ type: 'ERREUR' });
+    expect(calculerMontant({ modeCalcul: 'AU_M2', prixFcfa: null, paliers: [p(10, null, 900)] }, 4)).toMatchObject({ type: 'ERREUR' });
   });
 });
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Elembo — Guide d’utilisation</title>
-<meta name="description" content="Guide d’utilisation Elembo : personnalisation de T-shirt et de mug, commande MTN MoMo et tableau de bord.">
+<meta name="description" content="Guide d’utilisation Elembo : personnalisation de T-shirt, de casquette et de mug, Banner Studio, commande MTN MoMo, tableau de bord et Elembo Partners.">
 <meta name="author" content="Smart Vision Congo">
-<meta name="keywords" content="Elembo, guide, T-shirt, mug, personnalisation, tableau de bord, MTN MoMo">
+<meta name="keywords" content="Elembo, guide, T-shirt, casquette, mug, banderole, Banner Studio, personnalisation, tableau de bord, MTN MoMo, Elembo Partners">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&family=Inter:wght@300..700&display=swap');
 
@@ -139,6 +139,9 @@
   .part-shot{margin-top:auto;position:relative;z-index:1;}
   .part-shot img{display:block;width:100%;border-radius:2mm;border:.35mm solid rgba(245,241,232,.2);opacity:.92;}
   .part-shot figcaption{font-size:7.5pt;color:rgba(245,241,232,.48);margin-top:2mm;}
+  .part.compact .part-list{margin-top:8mm;}
+  .part.compact .part-list li{padding:1.7mm 0;}
+  .part.compact .part-shot img{max-height:60mm;object-fit:cover;object-position:top;}
 
   /* ---------- titres de chapitre ---------- */
   .kicker{font-size:7.5pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--orange-dark);margin:0 0 2mm;}
@@ -209,7 +212,7 @@
   .toc-part{break-inside:avoid;margin:0 0 6mm;}
   .toc-part h3{margin:0 0 2mm;border-bottom:.4mm solid var(--ink);padding-bottom:1.5mm;font-size:10pt;}
   .toc-part h3 span{color:var(--orange-dark);}
-  .toc-item{display:flex;gap:2mm;align-items:baseline;padding:1.4mm 0;border-bottom:.2mm dotted var(--line);font-size:8.7pt;line-height:1.3;}
+  .toc-item{display:flex;gap:2mm;align-items:baseline;padding:1.05mm 0;border-bottom:.2mm dotted var(--line);font-size:8.7pt;line-height:1.3;}
   .toc-item .n{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;color:var(--orange-dark);width:6mm;flex:none;}
   .toc-item .t{flex:1;}
   .toc-item .p{color:var(--muted);font-size:7.8pt;min-width:5mm;text-align:right;}
@@ -269,18 +272,18 @@
     <div class="cover-kicker">Guide d’utilisation<br>Édition 2026</div>
   </div>
   <h1>Personnalisez.<br>Produisez.<br><em>Pilotez.</em></h1>
-  <p class="cover-sub">Le mode d’emploi du studio T-shirt &amp; mug, de la commande MTN MoMo, du tableau de bord, des banderoles et des ateliers partenaires Elembo.</p>
+  <p class="cover-sub">Le mode d’emploi du studio T-shirt, casquette &amp; mug, du Banner Studio, de la commande MTN MoMo, du tableau de bord, des banderoles et des ateliers partenaires Elembo.</p>
   <div class="cover-chips">
-    <span>Studio 3D</span><span>5 zones textile</span><span>Mug 330 ml</span><span>Paiement MTN MoMo</span><span>Back-office</span><span>Banderoles</span><span>Elembo Partners</span>
+    <span>Studio 3D</span><span>T-shirt 5 zones</span><span>Casquette 5 zones</span><span>Mug 330 ml</span><span>Banner Studio</span><span>Paiement MTN MoMo</span><span>Back-office</span><span>Prix pilotés</span><span>Elembo Partners</span>
   </div>
   <div class="cover-shots">
     <img src="captures/studio-desktop-initial.png" alt="Studio de personnalisation d’un T-shirt Elembo">
-    <img class="lift" src="captures/guide-mug-logo.png" alt="Mug Elembo personnalisé avec un logo">
+    <img class="lift" src="captures/guide-casquette-zones.png" alt="Casquette Elembo personnalisée sur le panneau avant et la visière">
     <img src="captures/01-dashboard.png" alt="Tableau de bord du back-office Elembo">
   </div>
   <div class="cover-meta">
-    <span>24 novembre 2026 · Smart Vision Congo</span>
-    <span>Captures réalisées sur l’environnement de démonstration</span>
+    <span>7 décembre 2026 · Smart Vision Congo</span>
+    <span>Captures réalisées sur les environnements de démonstration et le site public</span>
   </div>
 </section>
 
@@ -289,7 +292,7 @@
   <div class="chapter-head">
     <p class="kicker">Mode d’emploi</p>
     <h1>Trois espaces,<br>une même intention.</h1>
-    <p class="lead">Elembo transforme une idée en objet personnalisé, puis suit cet objet jusqu’à l’atelier. Ce guide couvre les trois côtés du parcours : le studio où l’on compose, le tableau de bord où l’équipe pilote les commandes, la production, les devis et les banderoles, et l’espace partenaires où les ateliers reçoivent les travaux qui leur sont confiés.</p>
+    <p class="lead">Elembo transforme une idée en objet personnalisé, puis suit cet objet jusqu’à l’atelier. Ce guide couvre les trois côtés du parcours : les studios où l’on compose — objets en 3D et banderoles —, le tableau de bord où l’équipe pilote les commandes, la production, les devis, les banderoles et les prix, et l’espace partenaires où les ateliers reçoivent les travaux qui leur sont confiés.</p>
   </div>
 
   <div class="three">
@@ -297,14 +300,14 @@
       <span class="tag">Côté client</span>
       <h3>Le studio de personnalisation</h3>
       <p><strong>Adresse :</strong> <code>/personnalisation</code></p>
-      <p>Un aperçu 3D en temps réel, cinq zones sur le T-shirt, un pourtour sur le mug, des images et des textes, un aperçu fidèle et le paiement MTN MoMo.</p>
+      <p>Un aperçu 3D en temps réel, cinq zones sur le T-shirt et la casquette, un pourtour sur le mug, des images et des textes, un aperçu fidèle et le paiement MTN MoMo. Pour les banderoles : le Banner Studio, <code>/banderoles/studio</code>.</p>
       <p style="color:var(--muted);font-size:8.5pt;">Aucun compte n’est nécessaire pour composer. Le brouillon reste sur l’appareil.</p>
     </div>
     <div class="card dark">
       <span class="tag">Côté équipe</span>
       <h3>Le tableau de bord</h3>
       <p><strong>Adresse :</strong> <code>/admin</code></p>
-      <p>Les ventes, les commandes, les devis, les banderoles, l’atelier, les partenaires et leurs affectations, les produits et les clients. Chaque rôle voit ce qui le concerne, et chaque action est tracée.</p>
+      <p>Les ventes, les commandes, les devis, les banderoles, l’atelier, les partenaires et leurs affectations, les produits, leurs prix, la livraison et les clients. Chaque rôle voit ce qui le concerne, et chaque action est tracée.</p>
       <p style="color:rgba(245,241,232,.55);font-size:8.5pt;">Accès réservé aux comptes disposant d’un rôle attribué.</p>
     </div>
     <div class="card">
@@ -320,19 +323,19 @@
   <div class="two">
     <div class="card">
       <h3>Partie A — Le studio</h3>
-      <p>Chapitres 1 à 6. Composer un T-shirt ou un mug, vérifier la zone imprimable, enregistrer, commander et payer.</p>
+      <p>Chapitres 1 à 8. Composer un T-shirt, un mug ou une casquette, vérifier la zone imprimable, commander et payer ; créer le visuel d’une banderole dans le Banner Studio.</p>
     </div>
     <div class="card">
       <h3>Partie B — Le tableau de bord</h3>
-      <p>Chapitres 7 à 12. Lire les indicateurs, suivre une commande, piloter l’atelier, traiter les devis et les banderoles.</p>
+      <p>Chapitres 9 à 15. Lire les indicateurs, suivre une commande, piloter l’atelier, traiter les devis et les banderoles, fixer les prix et les frais de livraison.</p>
     </div>
     <div class="card">
       <h3>Partie C — Elembo Partners</h3>
-      <p>Chapitres 13 à 15. Référencer les ateliers, leur confier des travaux, et l’espace partenaires vu par l’atelier.</p>
+      <p>Chapitres 16 à 18. Référencer les ateliers, leur confier des travaux, et l’espace partenaires vu par l’atelier.</p>
     </div>
     <div class="card">
       <h3>Partie D — Les annexes</h3>
-      <p>Chapitres 16 à 18. Le cycle des statuts, le dépannage, les checklists et les fichiers de production.</p>
+      <p>Chapitres 19 à 21. Le cycle des statuts, le dépannage, les checklists et les fichiers de production.</p>
     </div>
   </div>
 
@@ -343,7 +346,7 @@
       <h3>Côté client</h3>
       <ul>
         <li>Un navigateur récent (Chrome, Safari ou Firefox) et une connexion correcte pour la 3D.</li>
-        <li>Un logo ou une photo en <strong>PNG</strong> ou <strong>JPG</strong>, au moins 500&nbsp;px de côté, 10&nbsp;Mo maximum.</li>
+        <li>Un logo ou une photo en <strong>PNG</strong> ou <strong>JPG</strong>, au moins 500&nbsp;px de côté, 10&nbsp;Mo maximum (Banner Studio : JPEG, PNG ou WEBP jusqu’à 25&nbsp;Mo).</li>
         <li>Un numéro MTN Mobile Money à 9 chiffres (06 ou 05) pour payer.</li>
         <li>Le nom de la ville de livraison : Brazzaville ou Pointe-Noire.</li>
       </ul>
@@ -368,7 +371,7 @@
 
   <div class="callout warn">
     <span class="ct">À propos des captures et des montants</span>
-    <p>Les captures de ce guide ont été réalisées sur l’environnement de démonstration, avec des données de test. Les montants visibles (100&nbsp;FCFA, livraison à 100&nbsp;FCFA) sont les <strong>tarifs de test</strong> validés pour la période de présentation : ils ne constituent pas une offre commerciale définitive. Le prix réellement appliqué est celui de la grille tarifaire au moment de la commande. Les ateliers, clients et montants des chapitres 12 à 15 (Imprimerie du Fleuve, Atelier Mokili Print…) sont fictifs.</p>
+    <p>Les captures de ce guide ont été réalisées sur l’environnement de démonstration, avec des données de test, et, pour la casquette et le Banner Studio, sur le site public sans rien enregistrer. Les montants visibles (100&nbsp;FCFA le T-shirt, 2&nbsp;000&nbsp;FCFA la casquette, livraison à 100&nbsp;FCFA) sont ceux en vigueur à la date du guide : le prix réellement appliqué est celui fixé dans le tableau de bord au moment du paiement (chapitre 15). Les ateliers, clients, montants et textes des chapitres 8, 14 et 16 à 18 (Imprimerie du Fleuve, Atelier Mokili Print, Église La Source de Vie…) sont fictifs.</p>
   </div>
   </div>
 
@@ -400,7 +403,7 @@
   </div>
   <div class="callout">
     <span class="ct">Une version, une date</span>
-    <p>Ce guide décrit l’état de la plateforme au <strong>24 novembre 2026</strong>. Les statuts de production et les prix évoluent : la source de vérité reste l’écran, et pour l’équipe, la fiche de la commande.</p>
+    <p>Ce guide décrit l’état de la plateforme au <strong>7 décembre 2026</strong>. Les statuts de production et les prix évoluent : la source de vérité reste l’écran, et pour l’équipe, la fiche de la commande.</p>
   </div>
 </section>
 
@@ -417,33 +420,36 @@
       <h3><span>A</span> — Le studio de personnalisation</h3>
       <div class="toc-item"><span class="n">1</span><span class="t">Démarrer sans se perdre<span class="d">Accès, interface, prérequis</span></span><span class="p">6</span></div>
       <div class="toc-item"><span class="n">2</span><span class="t">Prendre en main le studio<span class="d">3D, zones, onglets, sauvegarde</span></span><span class="p">8</span></div>
-      <div class="toc-item"><span class="n">3</span><span class="t">Personnaliser un T-shirt<span class="d">Cinq zones, images, textes, procédé</span></span><span class="p">10</span></div>
-      <div class="toc-item"><span class="n">4</span><span class="t">Personnaliser un mug<span class="d">Pourtour, couleur, commande sur devis</span></span><span class="p">16</span></div>
-      <div class="toc-item"><span class="n">5</span><span class="t">Créer depuis un téléphone<span class="d">Gestes tactiles et barre mobile</span></span><span class="p">18</span></div>
-      <div class="toc-item"><span class="n">6</span><span class="t">Vérifier, commander, payer<span class="d">Aperçu, MTN MoMo, fichiers</span></span><span class="p">20</span></div>
+      <div class="toc-item"><span class="n">3</span><span class="t">Personnaliser un T-shirt<span class="d">Cinq zones, images, textes, DTF ou flex</span></span><span class="p">10</span></div>
+      <div class="toc-item"><span class="n">4</span><span class="t">Personnaliser un mug<span class="d">Pourtour, sublimation, prix sur devis</span></span><span class="p">16</span></div>
+      <div class="toc-item"><span class="n">5</span><span class="t">Personnaliser une casquette<span class="d">Cinq zones, broderie ou transfert DTF</span></span><span class="p">19</span></div>
+      <div class="toc-item"><span class="n">6</span><span class="t">Créer depuis un téléphone<span class="d">Gestes tactiles et barre mobile</span></span><span class="p">21</span></div>
+      <div class="toc-item"><span class="n">7</span><span class="t">Vérifier, commander, payer<span class="d">Aperçu, MTN MoMo, fichiers</span></span><span class="p">23</span></div>
+      <div class="toc-item"><span class="n">8</span><span class="t">Le Banner Studio<span class="d">Créer le visuel d’une banderole en ligne</span></span><span class="p">26</span></div>
     </div>
 
     <div class="toc-part">
       <h3><span>B</span> — Le tableau de bord</h3>
-      <div class="toc-item"><span class="n">7</span><span class="t">Entrer dans le back-office<span class="d">Connexion, rôles, permissions</span></span><span class="p">24</span></div>
-      <div class="toc-item"><span class="n">8</span><span class="t">Lire le tableau de bord<span class="d">Période, indicateurs, marges, alertes</span></span><span class="p">25</span></div>
-      <div class="toc-item"><span class="n">9</span><span class="t">Suivre les commandes<span class="d">Liste, détail, statuts, export</span></span><span class="p">28</span></div>
-      <div class="toc-item"><span class="n">10</span><span class="t">Piloter l’atelier<span class="d">Vue atelier, dossier de production</span></span><span class="p">31</span></div>
-      <div class="toc-item"><span class="n">11</span><span class="t">Traiter les devis<span class="d">Pipeline, prix, conversion en commande</span></span><span class="p">34</span></div>
-      <div class="toc-item"><span class="n">12</span><span class="t">Banderoles &amp; grand format<span class="d">Demande, chiffrage, imprimeur, rentabilité</span></span><span class="p">36</span></div>
+      <div class="toc-item"><span class="n">9</span><span class="t">Entrer dans le back-office<span class="d">Connexion, rôles, permissions</span></span><span class="p">34</span></div>
+      <div class="toc-item"><span class="n">10</span><span class="t">Lire le tableau de bord<span class="d">Période, indicateurs, marges, alertes</span></span><span class="p">35</span></div>
+      <div class="toc-item"><span class="n">11</span><span class="t">Suivre les commandes<span class="d">Liste, détail, statuts, export</span></span><span class="p">38</span></div>
+      <div class="toc-item"><span class="n">12</span><span class="t">Piloter l’atelier<span class="d">Vue atelier, dossier de production</span></span><span class="p">42</span></div>
+      <div class="toc-item"><span class="n">13</span><span class="t">Traiter les devis<span class="d">Pipeline, prix, conversion en commande</span></span><span class="p">45</span></div>
+      <div class="toc-item"><span class="n">14</span><span class="t">Banderoles &amp; grand format<span class="d">Demande, visuel, profils, imprimeur, rentabilité</span></span><span class="p">47</span></div>
+      <div class="toc-item"><span class="n">15</span><span class="t">Prix &amp; frais de livraison<span class="d">Produits, statuts de prix, villes</span></span><span class="p">53</span></div>
     </div>
 
     <div class="toc-part">
       <h3><span>C</span> — Elembo Partners</h3>
-      <div class="toc-item"><span class="n">13</span><span class="t">Référencer les partenaires<span class="d">Inscription, validation, fiche, tarifs</span></span><span class="p">42</span></div>
-      <div class="toc-item"><span class="n">14</span><span class="t">Confier un travail à un atelier<span class="d">Proposer, suivre, relancer, clôturer</span></span><span class="p">46</span></div>
-      <div class="toc-item"><span class="n">15</span><span class="t">L’espace partenaires<span class="d">Dossier, rôles, travaux côté atelier</span></span><span class="p">50</span></div>
+      <div class="toc-item"><span class="n">16</span><span class="t">Référencer les partenaires<span class="d">Inscription, validation, fiche, tarifs</span></span><span class="p">56</span></div>
+      <div class="toc-item"><span class="n">17</span><span class="t">Confier un travail à un atelier<span class="d">Paiement, montant, réponses, annulation</span></span><span class="p">60</span></div>
+      <div class="toc-item"><span class="n">18</span><span class="t">L’espace partenaires<span class="d">Dossier, rôles, travaux côté atelier</span></span><span class="p">64</span></div>
     </div>
     <div class="toc-part">
       <h3><span>D</span> — Annexes &amp; aide-mémoire</h3>
-      <div class="toc-item"><span class="n">16</span><span class="t">Le cycle et les statuts<span class="d">Qui fait quoi, dans quel ordre</span></span><span class="p">56</span></div>
-      <div class="toc-item"><span class="n">17</span><span class="t">Dépannage &amp; questions fréquentes<span class="d">Les blocages les plus courants</span></span><span class="p">57</span></div>
-      <div class="toc-item"><span class="n">18</span><span class="t">Checklists &amp; fichiers<span class="d">Avant, pendant, après</span></span><span class="p">58</span></div>
+      <div class="toc-item"><span class="n">19</span><span class="t">Le cycle et les statuts<span class="d">Qui fait quoi, dans quel ordre</span></span><span class="p">70</span></div>
+      <div class="toc-item"><span class="n">20</span><span class="t">Dépannage &amp; questions fréquentes<span class="d">Les blocages les plus courants</span></span><span class="p">71</span></div>
+      <div class="toc-item"><span class="n">21</span><span class="t">Checklists &amp; fichiers<span class="d">Avant, pendant, après</span></span><span class="p">73</span></div>
     </div>
   </div>
 
@@ -460,18 +466,20 @@
 </section>
 
 <!-- ============================ PARTIE A ============================ -->
-<section class="part">
+<section class="part compact">
   <div class="num">A</div>
   <div class="part-kicker">Partie A</div>
   <h1>Le studio de<br><em>personnalisation.</em></h1>
-  <p class="part-lead">Choisir un support, composer sur les bonnes zones, vérifier ce qui sera réellement imprimé, puis commander.</p>
+  <p class="part-lead">Choisir un support, composer sur les bonnes zones, vérifier ce qui sera réellement imprimé, puis commander. Et pour une banderole, créer son visuel en ligne.</p>
   <ul class="part-list">
     <li><b>01</b> Démarrer sans se perdre</li>
     <li><b>02</b> Prendre en main le studio</li>
     <li><b>03</b> Personnaliser un T-shirt</li>
     <li><b>04</b> Personnaliser un mug</li>
-    <li><b>05</b> Créer depuis un téléphone</li>
-    <li><b>06</b> Vérifier, commander, payer</li>
+    <li><b>05</b> Personnaliser une casquette</li>
+    <li><b>06</b> Créer depuis un téléphone</li>
+    <li><b>07</b> Vérifier, commander, payer</li>
+    <li><b>08</b> Le Banner Studio</li>
   </ul>
   <figure class="part-shot">
     <img src="captures/studio-desktop-image.png" alt="T-shirt personnalisé dans le studio Elembo">
@@ -491,17 +499,19 @@
   <h2>1.1 Ouvrir le studio</h2>
   <div class="steps">
     <div class="step"><b>Depuis la page d’accueil</b><p>Cliquez sur <strong>« Créer mon design »</strong>, dans l’en-tête ou dans le hero.</p></div>
-    <div class="step"><b>Depuis la boutique</b><p>Sur la fiche d’un T-shirt ou d’un mug, le bouton de personnalisation ouvre le studio directement sur le bon produit.</p></div>
-    <div class="step"><b>Par l’adresse directe</b><p><code>https://elembo.vercel.app/personnalisation</code> pour le T-shirt, <code>?produit=mug-personnalise</code> pour le mug, <code>?produit=tshirt-alt</code> pour le T-shirt col rond.</p></div>
+    <div class="step"><b>Depuis la boutique</b><p>Sur la fiche d’un T-shirt, d’une casquette ou d’un mug, le bouton <strong>« Personnaliser en 3D »</strong> ouvre le studio directement sur le produit de la fiche.</p></div>
+    <div class="step"><b>Par l’adresse directe</b><p><code>https://elembo.vercel.app/personnalisation</code> pour le T-shirt, suivie de <code>?produit=casquette-personnalisee</code> pour la casquette ou <code>?produit=mug-personnalise</code> pour le mug.</p></div>
   </div>
 
   <table>
     <thead><tr><th style="width:38%">Point d’entrée</th><th>Ce qu’il ouvre</th><th style="width:24%">Quand l’utiliser</th></tr></thead>
     <tbody>
       <tr><td><code>/personnalisation</code></td><td>Le studio, avec le produit par défaut (T-shirt Elembo oversize).</td><td>Démarrage standard.</td></tr>
+      <tr><td><code>/personnalisation?produit=casquette-personnalisee</code></td><td>Le studio configuré sur la casquette Elembo 6 panneaux.</td><td>Lien d’une fiche casquette ou d’une campagne.</td></tr>
       <tr><td><code>/personnalisation?produit=mug-personnalise</code></td><td>Le studio configuré sur le mug 330&nbsp;ml.</td><td>Lien d’une fiche mug ou d’une campagne.</td></tr>
       <tr><td><code>/personnalisation?produit=tshirt-alt</code></td><td>Le studio configuré sur le T-shirt col rond.</td><td>Produit textile historique.</td></tr>
       <tr><td><code>/panier</code></td><td>Les créations enregistrées et le panier local.</td><td>Reprendre une création ou payer.</td></tr>
+      <tr><td><code>/banderoles/studio</code></td><td>Le Banner Studio : l’éditeur des banderoles, bâches et kakémonos (chapitre 8).</td><td>Créer le visuel d’une banderole.</td></tr>
     </tbody>
   </table>
 
@@ -521,7 +531,7 @@
     <tbody>
       <tr><td><strong>1</strong></td><td>Barre du studio</td><td>Retour, nom du produit, annuler/rétablir, <strong>Enregistrer</strong>, <strong>Panier</strong>.</td></tr>
       <tr><td><strong>2</strong></td><td>Aperçu 3D temps réel</td><td>Faire tourner le produit, zoomer, vérifier le rendu. <strong>Vue d’ensemble</strong> recadre le produit.</td></tr>
-      <tr><td><strong>3</strong></td><td>Rail des zones</td><td>Cinq vignettes (avant, dos, manches, col) avec le nombre d’éléments et un point de statut.</td></tr>
+      <tr><td><strong>3</strong></td><td>Rail des zones</td><td>Une vignette par zone (avant, dos, manches, col pour le T-shirt ; avant, côtés, arrière, visière pour la casquette ; pourtour pour le mug) avec le nombre d’éléments et un point de statut.</td></tr>
       <tr><td><strong>4</strong></td><td>Onglets</td><td><strong>Créer</strong> (éditeur), <strong>Produit</strong> (modèle, couleur, procédé), <strong>Commande</strong> (fichiers et paiement).</td></tr>
       <tr><td><strong>5</strong></td><td>Éditeur de zone</td><td>Le gabarit de la zone active, la zone imprimable en pointillés orange, les gestes.</td></tr>
       <tr><td><strong>6</strong></td><td>Prix et actions</td><td>Prix unitaire, nombre de zones personnalisées, <strong>Ajouter au panier</strong> et <strong>Commander</strong>.</td></tr>
@@ -576,9 +586,9 @@
     <div class="card"><h3>Zoomer</h3><p>Utilisez la molette de la souris ou pincez avec deux doigts sur mobile.</p></div>
     <div class="card"><h3>Recadrer</h3><p><strong>Vue d’ensemble</strong> replace la caméra sur une vue propre du produit.</p></div>
   </div>
-  <p>Chaque zone possède son propre cadrage : sélectionner « Manche gauche » dans le rail place automatiquement la caméra sur la manche, sans que vous ayez à tourner le vêtement à la main. C’est le moyen le plus sûr de vérifier un détail.</p>
+  <p>Chaque zone possède son propre cadrage : sélectionner « Manche gauche » dans le rail place automatiquement la caméra sur la manche — ou « Visière » sur le dessus de la visière d’une casquette —, sans que vous ayez à tourner le produit à la main. C’est le moyen le plus sûr de vérifier un détail.</p>
 
-  <h2>2.2 Les cinq zones et le rail</h2>
+  <h2>2.2 Les zones et le rail</h2>
   <p>Le rail, sous l’aperçu 3D, affiche une vignette réelle de chaque zone, le nombre d’éléments posés et un point de statut. Sa couleur n’est pas décorative : elle indique si la zone est fabricable avec le procédé choisi.</p>
 
   <table>
@@ -625,7 +635,7 @@
   </figure>
 
   <h2>2.5 Recommencer ou changer de support</h2>
-  <p>Le bouton <strong>« Nouvelle création »</strong> (dans le bandeau de reprise) ouvre un projet vierge sans toucher au panier. Si vous changez de support — par exemple d’un T-shirt vers un mug — le travail en cours est d’abord rangé dans <strong>« Mes créations »</strong>, puis un projet vierge démarre sur le nouveau support.</p>
+  <p>Le bouton <strong>« Nouvelle création »</strong> (dans le bandeau de reprise) ouvre un projet vierge sans toucher au panier. Si vous changez de support — par exemple d’un T-shirt vers une casquette ou un mug — le travail en cours est d’abord rangé dans <strong>« Mes créations »</strong>, puis un projet vierge démarre sur le nouveau support.</p>
 
   <div class="callout warn">
     <span class="ct">Un appareil, un navigateur</span>
@@ -643,7 +653,7 @@
   </div>
 
   <h2>3.1 Choisir le modèle et la couleur</h2>
-  <p>Dans l’onglet <strong>Produit</strong>, sélectionnez le modèle : <strong>T-shirt Elembo oversize</strong> (cinq zones, procédé DTF) ou <strong>T-shirt col rond</strong> (modèle historique, avant et dos). Choisissez ensuite la couleur du tissu parmi les huit teintes, ou saisissez un code HEX pour une teinte exacte.</p>
+  <p>Dans l’onglet <strong>Produit</strong>, sélectionnez le modèle : <strong>T-shirt Elembo oversize</strong> (cinq zones, transfert DTF ou flex) ou <strong>T-shirt col rond</strong> (modèle historique, avant et dos). La même liste propose le mug et la casquette (chapitres 4 et 5). Choisissez ensuite la couleur du tissu parmi les huit teintes, ou saisissez un code HEX pour une teinte exacte.</p>
   <p>La couleur du tissu ne modifie jamais les visuels : ils restent tels qu’ils ont été composés. C’est ce qui permet de tester un même logo sur un fond clair puis sur un fond sombre sans le retoucher.</p>
 
   <figure class="fig">
@@ -652,22 +662,22 @@
   </figure>
 
   <h2>3.2 Composer sur cinq zones</h2>
-  <p>Chaque zone est indépendante. Changer de zone ne recharge rien : les visuels des autres zones sont conservés. Le tableau ci-dessous rappelle les dimensions réellement imprimables en DTF et le statut actuel de chaque zone.</p>
+  <p>Chaque zone est indépendante. Changer de zone ne recharge rien : les visuels des autres zones sont conservés. Le tableau ci-dessous rappelle les dimensions réellement imprimables en DTF et le statut de chaque zone, validé par l’atelier le 27 novembre 2026.</p>
 
   <table>
     <thead><tr><th style="width:18%">Zone</th><th style="width:17%">Zone imprimable</th><th style="width:16%">Statut DTF</th><th>Conseil de composition</th></tr></thead>
     <tbody>
       <tr><td><strong>Avant</strong></td><td>21 × 30 cm</td><td><span class="badge b-green">Imprimable</span></td><td>Le grand classique : logo ou texte centré, à 7&nbsp;cm sous le col.</td></tr>
       <tr><td><strong>Dos</strong></td><td>25 × 32,4 cm</td><td><span class="badge b-green">Imprimable</span></td><td>Une composition plus large, lisible à distance.</td></tr>
-      <tr><td><strong>Manche gauche</strong></td><td>9 × 9 cm</td><td><span class="badge b-amber">À valider</span></td><td>Petit motif, initiales, badge. La presse de manche reste à confirmer.</td></tr>
-      <tr><td><strong>Manche droite</strong></td><td>9 × 9 cm</td><td><span class="badge b-amber">À valider</span></td><td>Comme la manche gauche, en miroir.</td></tr>
-      <tr><td><strong>Intérieur du col</strong></td><td>8 × 4,5 cm</td><td><span class="badge b-amber">À valider</span></td><td>Étiquette intérieure : texte court, très contrasté.</td></tr>
+      <tr><td><strong>Manche gauche</strong></td><td>9 × 9 cm</td><td><span class="badge b-green">Imprimable</span></td><td>Petit motif, initiales, badge, posé à 6&nbsp;cm de la tête de manche.</td></tr>
+      <tr><td><strong>Manche droite</strong></td><td>9 × 9 cm</td><td><span class="badge b-green">Imprimable</span></td><td>Comme la manche gauche, en miroir.</td></tr>
+      <tr><td><strong>Intérieur du col</strong></td><td>8 × 4,5 cm</td><td><span class="badge b-green">Imprimable</span></td><td>Étiquette intérieure : texte court, très contrasté. DTF uniquement.</td></tr>
     </tbody>
   </table>
 
   <div class="callout warn">
-    <span class="ct">Cinq zones, deux commandables aujourd’hui</span>
-    <p>Le studio laisse composer sur les cinq zones, mais l’atelier n’a validé que l’<strong>avant</strong> et le <strong>dos</strong> en DTF. Un visuel sur une manche ou dans le col reste visible et exportable, mais il <strong>bloque la commande</strong> : le récapitulatif affiche le motif exact. Retirez le visuel de la zone concernée pour débloquer le paiement.</p>
+    <span class="ct">Cinq zones commandables</span>
+    <p>Depuis le 27 novembre 2026, les cinq zones sont validées en DTF : un T-shirt peut être commandé et payé avec un visuel sur chacune. La règle demeure pour l’avenir : une zone ou un procédé « à valider » reste composable, mais <strong>bloque la commande</strong> tant qu’il porte un visuel, et le récapitulatif en affiche le motif.</p>
   </div>
 
   <figure class="fig">
@@ -701,7 +711,7 @@
   </table>
 
   <h2>3.4 Ajouter du texte</h2>
-  <p>Le bouton <strong>« Ajouter du texte »</strong> crée un élément typographique indépendant. Vous pouvez en poser plusieurs sur la même zone — « LOGO », « CONGO », « 2026 » — et les traiter séparément.</p>
+  <p>Le bouton <strong>« Ajouter du texte »</strong> crée un élément typographique indépendant, déjà dimensionné pour tenir dans la zone imprimable (au plus 85&nbsp;% de sa largeur utile). Vous pouvez en poser plusieurs sur la même zone — « LOGO », « CONGO », « 2026 » — et les traiter séparément.</p>
   <div class="two">
     <div class="card">
       <h3>Réglages disponibles</h3>
@@ -752,8 +762,8 @@
   <table>
     <thead><tr><th style="width:22%">Procédé</th><th style="width:16%">Statut</th><th>Ce qu’il change</th></tr></thead>
     <tbody>
-      <tr><td><strong>Transfert DTF</strong></td><td><span class="badge b-green">Disponible</span></td><td>Procédé de l’atelier : 300&nbsp;dpi, avant 21 × 30&nbsp;cm, dos 25 × 32,4&nbsp;cm. Manches et col à valider.</td></tr>
-      <tr><td><strong>Flex / vinyle</strong></td><td><span class="badge b-amber">À valider</span></td><td>Aplats de couleur et textes simples ; équipement et découpe à confirmer.</td></tr>
+      <tr><td><strong>Transfert DTF</strong></td><td><span class="badge b-green">Disponible</span></td><td>Procédé de l’atelier : 300&nbsp;dpi, avant 21 × 30&nbsp;cm, dos 25 × 32,4&nbsp;cm, manches 9 × 9&nbsp;cm, col 8 × 4,5&nbsp;cm. Couleurs, dégradés et photos.</td></tr>
+      <tr><td><strong>Flex / vinyle découpé</strong></td><td><span class="badge b-green">Disponible</span></td><td>Vinyle découpé au plotter puis pressé : aplats, textes, logos simples. Avant et dos 28 × 35&nbsp;cm, manches 9 × 9&nbsp;cm ; col non proposé (étiquette en DTF). Validé le 27/11/2026.</td></tr>
       <tr><td><strong>Impression directe (DTG)</strong></td><td><span class="badge b-grey">Non proposé</span></td><td>Pas d’imprimante DTG chez l’atelier ou ses partenaires à ce jour.</td></tr>
       <tr><td><strong>Sublimation intégrale</strong></td><td><span class="badge b-grey">Non proposé</span></td><td>Nécessite un textile polyester clair et un prestataire équipé.</td></tr>
     </tbody>
@@ -761,7 +771,7 @@
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-tshirt-procedes.png" alt="Panneau des procédés et statuts des zones du T-shirt"></div>
-    <figcaption><span class="fnum">Figure 6</span> — Le panneau « Procédé de production » : la liste des zones imprimables et leur statut. Ici, l’avant et le dos sont imprimables, les manches et le col restent à valider. <span class="src">Capture du 12/11/2026.</span></figcaption>
+    <figcaption><span class="fnum">Figure 6</span> — Le panneau « Procédé de production » : la liste des zones imprimables et leur statut. En DTF, les cinq zones sont imprimables. <span class="src">Capture du 07/12/2026.</span></figcaption>
   </figure>
 
   <h2>3.8 Enregistrer et retrouver son travail</h2>
@@ -784,7 +794,7 @@
       <ul>
         <li>Un PNG transparent pour un logo.</li>
         <li>Un aperçu de commande relu zone par zone.</li>
-        <li>Une zone « à valider » retirée avant de payer.</li>
+        <li>Un flex réservé aux aplats ; une photo ou un dégradé en DTF.</li>
         <li>Une référence de commande notée après le paiement.</li>
       </ul>
     </div>
@@ -798,11 +808,11 @@
     <p class="kicker">Chapitre 04 · Côté client</p>
     <h1>Personnaliser<br>un mug.</h1>
     <p class="lead">Le mug Elembo 330&nbsp;ml se personnalise sur un seul pourtour. Un support simple, mais quelques repères à respecter pour que le visuel tombe juste, face à l’anse.</p>
-    <p class="meta">Pourtour · couleur · sublimation · devis</p>
+    <p class="meta">Pourtour · couleur · sublimation · prix sur devis</p>
   </div>
 
   <h2>4.1 Choisir le mug</h2>
-  <p>Dans l’onglet <strong>Produit</strong>, sélectionnez <strong>Mug Elembo 330&nbsp;ml</strong>. Comme le changement de support repart d’un projet vierge, le travail en cours sur un T-shirt est d’abord rangé dans « Mes créations ».</p>
+  <p>Dans l’onglet <strong>Produit</strong>, sélectionnez <strong>Mug Elembo 330&nbsp;ml</strong>. Comme le changement de support repart d’un projet vierge, le travail en cours sur un T-shirt ou une casquette est d’abord rangé dans « Mes créations ».</p>
   <p>Le mug est en céramique, proposé en huit couleurs (blanc, noir, crème, rouge, bleu, vert, jaune, orange Elembo) et en finition brillante. La couleur s’applique à toute la céramique ; l’impression n’est jamais teintée.</p>
 
   <figure class="fig">
@@ -819,13 +829,13 @@
       <tr><td><strong>Face visible</strong></td><td>20 × 7,2&nbsp;cm, avec des marges de sécurité de 4&nbsp;mm.</td></tr>
       <tr><td><strong>Tour complet</strong></td><td>23,8 × 7,2&nbsp;cm hors zone de l’anse.</td></tr>
       <tr><td><strong>Procédés</strong></td><td><strong>Sublimation — face visible</strong> ou <strong>Sublimation — tour complet</strong>, 300&nbsp;dpi.</td></tr>
-      <tr><td><strong>Statut</strong></td><td><span class="badge b-amber">À valider par l’atelier</span> — presse à mug et mugs sublimables à confirmer.</td></tr>
+      <tr><td><strong>Statut</strong></td><td><span class="badge b-green">Imprimable</span> — les deux procédés sont validés par l’atelier depuis le 27/11/2026.</td></tr>
     </tbody>
   </table>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-mug-procede.png" alt="Procédés de production et zone imprimable du mug"></div>
-    <figcaption><span class="fnum">Figure 8</span> — Les deux procédés du mug et la zone imprimable. Les deux sont encore « à valider par l’atelier ». <span class="src">Capture du 12/11/2026.</span></figcaption>
+    <figcaption><span class="fnum">Figure 8</span> — Les deux procédés du mug et la zone imprimable, tous deux « Imprimable ». <span class="src">Capture du 07/12/2026.</span></figcaption>
   </figure>
 
   <h2>4.3 Composer pour le tour du mug</h2>
@@ -849,16 +859,16 @@
   </div>
 
   <h2>4.4 Ce qui est possible aujourd’hui</h2>
-  <p>Le mug se compose, s’aperçoit en 3D et s’exporte. En revanche, <strong>la vente en ligne n’est pas encore ouverte</strong> : le prix s’affiche « à confirmer », le procédé est « à valider » et le paiement est fermé. Le parcours prévu est le devis ou WhatsApp.</p>
+  <p>Le mug se compose, s’aperçoit en 3D et s’exporte, et ses procédés sont validés. En revanche, <strong>la vente en ligne n’est pas encore ouverte</strong> : son prix n’est pas encore fixé dans le tableau de bord (statut « Provisoire »). Le studio affiche donc « à confirmer » et ferme le paiement ; le parcours prévu est le devis ou WhatsApp. Dès qu’un prix sera <strong>validé</strong> dans <strong>Produits</strong> (chapitre 15), le paiement MTN MoMo s’ouvrira sans autre intervention.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-commande-mug-form.png" alt="Écran de commande du mug avec paiement en ligne fermé"></div>
-    <figcaption><span class="fnum">Figure 9</span> — L’écran de commande du mug : total « à confirmer », procédé à valider et message « Paiement en ligne pas encore ouvert pour ce produit ». <span class="src">Capture du 12/11/2026.</span></figcaption>
+    <figcaption><span class="fnum">Figure 9</span> — L’écran de commande du mug : total « à confirmer », motif « prix unitaire du produit non défini dans le catalogue » et message « Paiement en ligne pas encore ouvert pour ce produit », avec les liens vers le devis et WhatsApp. <span class="src">Capture du 07/12/2026.</span></figcaption>
   </figure>
 
   <div class="callout warn">
     <span class="ct">Ne promettez pas un prix ou un délai</span>
-    <p>Tant que le prix du mug n’est pas validé dans la grille tarifaire, aucun montant ne doit être annoncé au client. La demande de devis permet de fixer un prix ferme, un délai et les modalités de livraison.</p>
+    <p>Tant que le prix du mug n’est pas validé dans le tableau de bord, aucun montant ne doit être annoncé au client. La demande de devis permet de fixer un prix ferme, un délai et les modalités de livraison.</p>
   </div>
 
   <div class="contact-strip">
@@ -868,9 +878,77 @@
 </section>
 
 <!-- ============================ CHAPITRE 5 ============================ -->
-<section class="chapter">
+<section class="chapter newpage">
   <div class="chapter-head">
     <p class="kicker">Chapitre 05 · Côté client</p>
+    <h1>Personnaliser<br>une casquette.</h1>
+    <p class="lead">La casquette Elembo est une 6 panneaux structurée, à visière pré-courbée et fermeture réglable. Elle se compose comme le T-shirt : cinq zones indépendantes, un aperçu 3D fidèle, et deux procédés validés par l’atelier — la broderie et le transfert DTF.</p>
+    <p class="meta">Cinq zones · broderie · transfert DTF · 2 000 FCFA</p>
+  </div>
+
+  <h2>5.1 Ouvrir la casquette</h2>
+  <p>Depuis la fiche boutique <strong>« Casquette personnalisée »</strong>, cliquez sur <strong>« Personnaliser en 3D »</strong>, ou choisissez <strong>Casquette Elembo</strong> dans l’onglet <strong>Produit</strong> du studio. L’adresse directe est <code>/personnalisation?produit=casquette-personnalisee</code>. La casquette est en taille unique réglable (56 à 60&nbsp;cm) : la commande se fait en <strong>quantité seule</strong>, sans grille de tailles.</p>
+  <p>Huit couleurs sont proposées — noir, blanc, gris, bleu marine, rouge, kaki, beige et orange Elembo — ou un code HEX. Toute la casquette prend la couleur choisie (calotte, visière, doublure, patte) ; les visuels, eux, ne sont jamais teintés.</p>
+
+  <figure class="fig">
+    <div class="shot"><img src="captures/guide-casquette-zones.png" alt="Casquette Elembo avec un logo sur le panneau avant et un texte sur la visière"></div>
+    <figcaption><span class="fnum">Figure 10</span> — Un logo sur le panneau avant et un texte sur la visière. La zone active est la visière : l’aperçu 3D s’est placé au-dessus, le rail compte un élément sur l’avant et un sur la visière. <span class="src">Capture du 07/12/2026, site public.</span></figcaption>
+  </figure>
+
+  <h2>5.2 Les cinq zones</h2>
+  <p>Les dimensions dépendent du procédé : le transfert DTF permet une visière et un arrière un peu plus grands, la broderie un panneau avant un peu plus large. Le cadre orange de l’éditeur s’adapte au procédé choisi.</p>
+  <table>
+    <thead><tr><th style="width:24%">Zone</th><th style="width:18%">Broderie</th><th style="width:18%">Transfert DTF</th><th>Conseil de composition</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Panneau avant</strong></td><td>11 × 5,5 cm</td><td>10 × 6 cm</td><td>Le logo principal, centré ; bas du visuel à 1,2–1,5&nbsp;cm de la visière.</td></tr>
+      <tr><td><strong>Côté gauche</strong></td><td>6 × 3,5 cm</td><td>6 × 4 cm</td><td>Un petit détail : initiales, drapeau, date.</td></tr>
+      <tr><td><strong>Côté droit</strong></td><td>6 × 3,5 cm</td><td>6 × 4 cm</td><td>Comme le côté gauche.</td></tr>
+      <tr><td><strong>Arrière</strong></td><td>7 × 3 cm</td><td>8 × 3,5 cm</td><td>Un mot ou un site, au-dessus de l’ouverture réglable.</td></tr>
+      <tr><td><strong>Visière</strong></td><td>9 × 3 cm</td><td>11 × 3,5 cm</td><td>Un mot court, sur le dessus de la visière.</td></tr>
+    </tbody>
+  </table>
+  <p>Toutes les zones sont <span class="badge b-green">Imprimable</span> pour les deux procédés depuis le 27 novembre 2026. Les fichiers de production sont nommés <code>cap-front.png</code>, <code>cap-left.png</code>, <code>cap-right.png</code>, <code>cap-back.png</code> et <code>visor.png</code>.</p>
+
+  <h2>5.3 Broderie ou transfert DTF</h2>
+  <div class="two">
+    <div class="card">
+      <span class="tag">Par défaut</span>
+      <h3>Broderie</h3>
+      <p>Le visuel est brodé sur la casquette montée : relief, tenue dans le temps, aspect premium. L’atelier digitalise le fichier PNG (300&nbsp;dpi) avant de broder.</p>
+      <p style="color:var(--muted);font-size:8.5pt;">À éviter : dégradés, photos, détails fins et textes de moins de 5&nbsp;mm de haut.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Couleurs et photos</span>
+      <h3>Transfert DTF</h3>
+      <p>Un film DTF pressé à chaud sur un plateau courbe : toutes les couleurs, les dégradés et les photos passent, sans relief.</p>
+      <p style="color:var(--muted);font-size:8.5pt;">Le bon choix pour un logo multicolore ou une image détaillée.</p>
+    </div>
+  </div>
+
+  <figure class="fig">
+    <div class="shot"><img src="captures/guide-casquette-procedes.png" alt="Procédés de production et zones imprimables de la casquette"></div>
+    <figcaption><span class="fnum">Figure 11</span> — L’onglet Produit de la casquette : broderie et transfert DTF, et les cinq zones imprimables en broderie. Prix unitaire : 2&nbsp;000&nbsp;FCFA. <span class="src">Capture du 07/12/2026, site public.</span></figcaption>
+  </figure>
+
+  <h2>5.4 Commander</h2>
+  <p>Le prix de la casquette est <strong>validé</strong> (2&nbsp;000&nbsp;FCFA l’unité au 7 décembre 2026) : la commande et le paiement MTN MoMo suivent exactement le parcours du chapitre 7. Le studio affiche le prix en vigueur dans le tableau de bord ; s’il change entre l’affichage et le paiement, le paiement est refusé avant tout débit et le client est invité à vérifier le nouveau montant.</p>
+
+  <div class="two">
+    <div class="callout tip" style="margin-top:0;">
+      <span class="ct">Un logo lisible en broderie</span>
+      <p>Simplifiez le visuel : peu de couleurs, des aplats, des traits épais. Un texte de visière tient en un mot ou deux. Pour un logo très détaillé, choisissez le transfert DTF.</p>
+    </div>
+    <div class="callout warn" style="margin-top:0;">
+      <span class="ct">Vérifier chaque face</span>
+      <p>Cliquez chaque zone du rail : la caméra se place sur la face concernée. Un visuel trop près d’une couture ou de la visière est rogné à la pose.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CHAPITRE 6 ============================ -->
+<section class="chapter">
+  <div class="chapter-head">
+    <p class="kicker">Chapitre 06 · Côté client</p>
     <h1>Créer depuis<br>un téléphone.</h1>
     <p class="lead">Le studio est utilisable au doigt. L’aperçu 3D, le rail de zones et l’éditeur s’empilent verticalement ; les actions essentielles restent accessibles.</p>
     <p class="meta">Mobile · gestes tactiles · barre de navigation</p>
@@ -879,15 +957,15 @@
   <div class="mobile-grid">
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/studio-mobile-initial.png" alt="Studio Elembo sur mobile, écran d’accueil"></div>
-      <figcaption><span class="fnum">Figure 10</span> — Arrivée sur mobile : aperçu 3D, rail horizontal, barre d’actions.</figcaption>
+      <figcaption><span class="fnum">Figure 12</span> — Arrivée sur mobile : aperçu 3D, rail horizontal, barre d’actions.</figcaption>
     </figure>
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/studio-mobile-manche.png" alt="Édition de la manche gauche sur mobile"></div>
-      <figcaption><span class="fnum">Figure 11</span> — Édition au doigt sur la manche gauche : l’éditeur et les actions sont sous l’aperçu.</figcaption>
+      <figcaption><span class="fnum">Figure 13</span> — Édition au doigt sur la manche gauche : l’éditeur et les actions sont sous l’aperçu.</figcaption>
     </figure>
   </div>
 
-  <h2>5.1 Ce qui change</h2>
+  <h2>6.1 Ce qui change</h2>
   <table>
     <thead><tr><th style="width:26%">Élément</th><th>Sur mobile</th></tr></thead>
     <tbody>
@@ -910,30 +988,30 @@
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 6 ============================ -->
+<!-- ============================ CHAPITRE 7 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 06 · Côté client</p>
+    <p class="kicker">Chapitre 07 · Côté client</p>
     <h1>Vérifier,<br>commander, payer.</h1>
     <p class="lead">La commande est le moment où le design devient un dossier de production. Tout ce qui est affiché dans l’aperçu sera imprimé ; tout ce qui manque bloquera le paiement.</p>
     <p class="meta">Aperçu · tailles · MTN MoMo · fichiers</p>
   </div>
 
-  <h2>6.1 L’écran de commande</h2>
+  <h2>7.1 L’écran de commande</h2>
   <div class="steps">
     <div class="step"><b>Ouvrez l’onglet « Commande »</b><p>Le panneau affiche les fichiers de production puis le formulaire de commande.</p></div>
     <div class="step"><b>Vérifiez l’aperçu de chaque zone</b><p>L’aperçu est calculé à partir des mêmes paramètres que le fichier d’impression. C’est votre bon à tirer.</p></div>
-    <div class="step"><b>Choisissez les tailles et les quantités</b><p>Du S au 3XL pour le T-shirt, une quantité unique pour le mug.</p></div>
+    <div class="step"><b>Choisissez les tailles et les quantités</b><p>Du S au 3XL pour le T-shirt, une quantité unique pour la casquette (taille réglable) et pour le mug.</p></div>
     <div class="step"><b>Choisissez la ville</b><p>Brazzaville ou Pointe-Noire. Les frais et le délai s’affichent dans le récapitulatif.</p></div>
-    <div class="step"><b>Vérifiez le total</b><p>Prix unitaire, sous-total, livraison, total à payer et délai estimé (1 à 3 jours).</p></div>
+    <div class="step"><b>Vérifiez le total</b><p>Prix unitaire, sous-total, livraison, total à payer et délai estimé. Prix et frais sont ceux fixés à cet instant dans le tableau de bord.</p></div>
   </div>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-commande-tshirt-form-crop.png" alt="Formulaire de commande et bouton de paiement MTN MoMo"></div>
-    <figcaption><span class="fnum">Figure 12</span> — Le bas de l’écran de commande : numéro MTN, récapitulatif, total et bouton de paiement. Le bouton s’active lorsque le numéro est valide et que la commande est prête. <span class="src">Capture du 12/11/2026.</span></figcaption>
+    <figcaption><span class="fnum">Figure 14</span> — Le bas de l’écran de commande : numéro MTN, récapitulatif, total et bouton de paiement. Le bouton s’active lorsque le numéro est valide et que la commande est prête. <span class="src">Capture du 12/11/2026.</span></figcaption>
   </figure>
 
-  <h2>6.2 Renseigner le contact</h2>
+  <h2>7.2 Renseigner le contact</h2>
   <table>
     <thead><tr><th style="width:24%">Champ</th><th style="width:14%">Obligatoire</th><th>Format attendu</th></tr></thead>
     <tbody>
@@ -945,9 +1023,9 @@
   </table>
   <p>Un numéro incomplet est signalé immédiatement. Le bouton de paiement reste désactivé tant que le numéro n’est pas plausible, qu’aucun visuel n’est posé ou qu’un blocage de production subsiste.</p>
 
-  <h2>6.3 Payer avec MTN MoMo</h2>
+  <h2>7.3 Payer avec MTN MoMo</h2>
   <div class="steps">
-    <div class="step"><b>Cliquez sur « Payer … par MTN MoMo »</b><p>Le montant exact est repris dans le bouton.</p></div>
+    <div class="step"><b>Cliquez sur « Payer … par MTN MoMo »</b><p>Le montant exact est repris dans le bouton. Le serveur relit alors les prix : s’ils ont changé depuis l’affichage, le paiement est refusé <strong>avant tout débit</strong> (« Les prix ont été mis à jour… ») et le client voit le nouveau montant.</p></div>
     <div class="step"><b>Une demande arrive sur le téléphone</b><p>Un message MTN Mobile Money invite à valider la transaction.</p></div>
     <div class="step"><b>Validez avec votre code</b><p>Vous avez <strong>5 minutes</strong> pour confirmer. Au-delà, la demande expire.</p></div>
     <div class="step"><b>Le studio suit le statut</b><p>L’écran interroge le service de paiement et affiche l’avancement : en attente, confirmé, échec ou expiré.</p></div>
@@ -959,7 +1037,7 @@
     <p>Les PNG haute résolution et la fiche de production ne sont générés qu’après un paiement confirmé. Un échec ou un dépassement de délai ne produit aucun fichier. En cas de doute, gardez la référence affichée et contactez l’atelier sur WhatsApp.</p>
   </div>
 
-  <h2>6.4 Après le paiement</h2>
+  <h2>7.4 Après le paiement</h2>
   <div class="two">
     <div class="card">
       <h3>Ce que reçoit l’atelier</h3>
@@ -978,9 +1056,9 @@
       </ul>
     </div>
   </div>
-  <p style="margin-top:3mm;">La livraison est assurée à Brazzaville et à Pointe-Noire. Le délai estimé est de 1 à 3 jours selon la quantité. Les frais et le délai affichés dans le récapitulatif sont ceux qui s’appliquent à la commande.</p>
+  <p style="margin-top:3mm;">La livraison est assurée à Brazzaville et à Pointe-Noire. Les frais par ville et le délai maximal sont fixés dans le tableau de bord ; ceux affichés dans le récapitulatif sont ceux qui s’appliquent à la commande.</p>
 
-  <h2>6.5 Panier et reprise</h2>
+  <h2>7.5 Panier et reprise</h2>
   <p><strong>Ajouter au panier</strong> enregistre une copie de la création et permet de continuer à composer. La page <code>/panier</code> liste les créations enregistrées et permet de les rouvrir dans le studio. Le paiement MTN reste <strong>mono-création</strong> : une création est payée à la fois.</p>
 
   <div class="callout">
@@ -988,29 +1066,190 @@
     <p>Si le bouton de paiement n’apparaît pas, vérifiez l’un de ces cinq points :</p>
     <ul style="margin-bottom:1.5mm;">
       <li>aucun élément n’est posé sur le vêtement ;</li>
-      <li>un visuel occupe une zone encore « à valider » (manche ou col) ;</li>
-      <li>le procédé choisi est « à valider » ou « non proposé » ;</li>
-      <li>le prix du produit n’est pas validé dans la grille tarifaire ;</li>
-      <li>la ville de livraison n’a pas de tarif défini.</li>
+      <li>un visuel occupe une zone encore « à valider » pour le procédé choisi ;</li>
+      <li>le procédé choisi est « à valider » ou « non proposé » (le flex, par exemple, n’imprime pas le col) ;</li>
+      <li>le prix du produit n’est pas « Validé », ou le produit est inactif ou indisponible, dans le tableau de bord ;</li>
+      <li>la ville de livraison n’a pas de frais définis.</li>
     </ul>
     <p>Dans ces cas, le studio propose un <strong>devis</strong> ou une <strong>commande WhatsApp</strong> plutôt que d’encaisser un montant ou un visuel non validé.</p>
   </div>
 
 </section>
 
+<!-- ============================ CHAPITRE 8 ============================ -->
+<section class="chapter newpage">
+  <div class="chapter-head">
+    <p class="kicker">Chapitre 08 · Côté client</p>
+    <h1>Le Banner<br>Studio.</h1>
+    <p class="lead">Le Banner Studio est l’éditeur en ligne des banderoles, bâches, roll-ups et kakémonos. Le client part d’un modèle ou d’une page blanche, compose à l’échelle réelle, vérifie les contrôles d’impression, puis joint son visuel à une demande de devis. Smart Vision reçoit un PDF de production prêt à contrôler.</p>
+    <p class="meta">Modèles · texte · images · format · contrôles · demande · reprise</p>
+  </div>
+
+  <h2>8.1 Ouvrir le Studio</h2>
+  <div class="steps">
+    <div class="step"><b>Depuis la page Banderoles</b><p>Sur <code>/banderoles</code>, le bouton <strong>« Créer mon visuel en ligne »</strong>, à côté de « Commander une banderole » et « Demander un devis ».</p></div>
+    <div class="step"><b>Depuis le formulaire de commande</b><p>À l’étape <strong>Fichiers</strong>, un lien propose de créer le visuel dans le Studio plutôt que de déposer un fichier.</p></div>
+    <div class="step"><b>Par l’adresse directe</b><p><code>/banderoles/studio</code>. Un lien peut ouvrir directement une catégorie ou un modèle (<code>?categorie=</code>, <code>?modele=</code>).</p></div>
+  </div>
+  <div class="callout tip">
+    <span class="ct">Aucun compte, tout reste sur l’appareil</span>
+    <p>Comme le studio 3D, le Banner Studio ne demande aucun compte. Les projets et leurs images sont enregistrés automatiquement <strong>dans le navigateur de l’appareil</strong> : la barre du haut affiche « Enregistré sur cet appareil » une fois la sauvegarde faite. Un projet commencé sur un ordinateur ne se retrouve pas sur un téléphone.</p>
+  </div>
+
+  <h2>8.2 L’écran du Studio</h2>
+  <table>
+    <thead><tr><th style="width:24%">Zone</th><th>À quoi elle sert</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Barre du haut</strong></td><td>Nom du projet, format et état de la sauvegarde ; annuler / rétablir ; zoom et « Voir toute la banderole » ; <strong>Projets</strong> ; <strong>Aperçu</strong> (rendu sans repères, téléchargeable) ; nombre d’alertes ; <strong>Finaliser ma demande</strong>.</td></tr>
+      <tr><td><strong>Onglets de gauche</strong></td><td><strong>Ajouter</strong> (modèle, texte, image, formes), <strong>Fond</strong> (couleur ou image), <strong>Calques</strong> (ordre, verrouillage), <strong>Format</strong> (support, dimensions, finition, distance de lecture), <strong>Contrôles</strong> (points à corriger avant impression).</td></tr>
+      <tr><td><strong>Plan de travail</strong></td><td>La banderole à l’échelle, avec ses règles en centimètres et ses repères : <strong>tirets verts</strong> = zone de sécurité, <strong>ronds</strong> = œillets, <strong>bandes orange</strong> = ourlets, <strong>bleu</strong> = fourreaux et jonctions de panneaux.</td></tr>
+      <tr><td><strong>Propriétés</strong></td><td>Les réglages de l’élément sélectionné : contenu, police, couleur, position et taille en centimètres, rotation, opacité, alignement sur la zone de sécurité, ordre, verrouillage.</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig">
+    <div class="shot"><img src="captures/guide-bs-editeur.png" alt="Banner Studio avec le modèle Grande croisade et le titre sélectionné"></div>
+    <figcaption><span class="fnum">Figure 15</span> — Le Studio sur une banderole de 4 × 1&nbsp;m : outils à gauche, plan de travail gradué en centimètres au centre, propriétés du titre sélectionné à droite. Le compteur « 3 » en haut signale trois points à vérifier. <span class="src">Capture du 07/12/2026, site public, modèle fictif.</span></figcaption>
+  </figure>
+
+  <h2>8.3 Partir d’un modèle</h2>
+  <p><strong>« Choisir un modèle »</strong> ouvre la galerie : dix modèles répartis en sept catégories — <strong>Deuil &amp; hommage</strong>, <strong>Églises &amp; ministères</strong>, <strong>Mariages</strong>, <strong>Anniversaires</strong>, <strong>Publicité &amp; commerce</strong>, <strong>Événements &amp; conférences</strong>, <strong>Institutions &amp; associations</strong>. Chaque carte donne l’usage et le format de départ.</p>
+  <figure class="fig">
+    <div class="shot"><img src="captures/guide-bs-modeles.png" alt="Galerie des modèles du Banner Studio"></div>
+    <figcaption><span class="fnum">Figure 16</span> — La galerie des modèles, filtrable par catégorie. Noms, lieux et photos sont des exemples à remplacer. <span class="src">Capture du 07/12/2026, site public.</span></figcaption>
+  </figure>
+  <div class="steps">
+    <div class="step"><b>Choisir le modèle</b><p>Un clic sur la carte ouvre son formulaire : un champ par texte (nom, titre, dates, lieu…), déjà rempli d’un exemple.</p></div>
+    <div class="step"><b>Saisir ses textes</b><p>Un texte plus long que prévu est réduit pour tenir à sa place, jamais coupé. Tout reste modifiable ensuite.</p></div>
+    <div class="step"><b>« Utiliser ce modèle »</b><p>Sur un projet déjà commencé, le Studio propose d’ouvrir un <strong>nouveau projet</strong> (par défaut) ou de remplacer la composition actuelle — ce remplacement s’annule en une fois.</p></div>
+  </div>
+  <figure class="fig small">
+    <div class="shot"><img src="captures/guide-bs-modele.png" alt="Formulaire du modèle Grande croisade"></div>
+    <figcaption><span class="fnum">Figure 17</span> — Le formulaire d’un modèle : un champ par texte, et l’aperçu à gauche. <span class="src">Capture du 07/12/2026.</span></figcaption>
+  </figure>
+  <div class="callout warn">
+    <span class="ct">Les exemples doivent disparaître</span>
+    <p>Un portrait de modèle est une <strong>silhouette d’exemple</strong> : tant qu’elle n’est pas remplacée par une vraie photo, la demande ne peut pas être finalisée. Un nom, une date ou un lieu laissé tel quel déclenche un avertissement « texte d’exemple du modèle : mettez le vôtre ».</p>
+  </div>
+
+  <h2>8.4 Composer</h2>
+  <table>
+    <thead><tr><th style="width:18%">Élément</th><th>Ce qu’on peut faire</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Texte</strong></td><td>20 polices (dont Anton, Bebas Neue, Montserrat, Playfair Display, Great Vibes, Cinzel…) ; gras et italique seulement si la police les possède ; corps en millimètres, interligne, interlettrage, couleur (pastilles, sélecteur ou code). Pas de retour à la ligne automatique : passez à la ligne vous-même, ou utilisez « Couper aux marges ».</td></tr>
+      <tr><td><strong>Image</strong></td><td>JPEG, PNG ou WEBP, 25&nbsp;Mo et 200&nbsp;px au moins, 8 images au plus. HEIC, GIF, SVG et images animées sont refusés. Recadrage sans perte (« Garder le cadre » ou une proportion), remplacement en gardant le cadre, ou « Utiliser comme fond ».</td></tr>
+      <tr><td><strong>Formes</strong></td><td>Rectangle (coins arrondis), ellipse, filet, et dix décorations : étoile, éclat, cœur, croix, anneaux, ruban, vague, coin, triangle, flèche. Remplissage, contour, épaisseur.</td></tr>
+      <tr><td><strong>Fond</strong></td><td>Une couleur, ou une image qui couvre toute la banderole ou s’affiche en entier.</td></tr>
+      <tr><td><strong>Calques</strong></td><td>L’ordre d’empilement (premier plan, arrière-plan, avancer, reculer), le nom de chaque élément, le verrouillage d’un élément qu’on ne veut plus bouger.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <span class="ct">Les lettres ɛ et ɔ</span>
+    <p>Un caractère absent de la police choisie est signalé et bloque la finalisation. Pour écrire en lingala ou en kituba avec <strong>ɛ</strong> et <strong>ɔ</strong>, choisissez <strong>Montserrat</strong>, <strong>Anton</strong> ou <strong>Great Vibes</strong>.</p>
+  </div>
+  <table>
+    <thead><tr><th style="width:34%">Raccourci</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>Flèches (Maj + flèches)</td><td>Déplacer l’élément de 1&nbsp;cm (10&nbsp;cm).</td></tr>
+      <tr><td><code>Suppr</code> · <code>Ctrl D</code></td><td>Retirer · dupliquer l’élément.</td></tr>
+      <tr><td><code>Ctrl Z</code> · <code>Ctrl Maj Z</code> ou <code>Ctrl Y</code></td><td>Annuler · rétablir (60 étapes).</td></tr>
+      <tr><td><code>[</code> · <code>]</code></td><td>Reculer · avancer dans les calques.</td></tr>
+      <tr><td><code>Ctrl +</code> · <code>Ctrl −</code> · <code>Ctrl 0</code></td><td>Zoomer · dézoomer · ajuster à l’écran.</td></tr>
+      <tr><td><code>Échap</code> · <code>Ctrl S</code></td><td>Désélectionner · enregistrer tout de suite.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.6pt;color:var(--muted);">Sur Mac, <code>Cmd</code> remplace <code>Ctrl</code>. Au doigt, les poignées sont agrandies pour rester saisissables sur un téléphone.</p>
+
+  <h2>8.5 Support, format et finition</h2>
+  <p>L’onglet <strong>Format</strong> fixe ce qui sera fabriqué. Changer de format garde la composition.</p>
+  <table>
+    <thead><tr><th style="width:22%">Réglage</th><th>Valeurs</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Support</strong></td><td>Banderole, bâche de façade, roll-up, kakémono, X-banner, panneau rigide.</td></tr>
+      <tr><td><strong>Format</strong></td><td>Formats courants (2 × 1, 3 × 1, 4 × 1, 5 × 1, 6 × 1, 3 × 0,8&nbsp;m) ou largeur et hauteur libres, au centimètre, de 0,2 à 50&nbsp;m.</td></tr>
+      <tr><td><strong>Finition</strong></td><td>Sans finition, œillets, ourlets, ourlets + œillets, fourreaux — selon le support. Les repères correspondants s’affichent sur le plan de travail.</td></tr>
+      <tr><td><strong>Distance de lecture</strong></td><td>De près (1&nbsp;m), quelques mètres (3&nbsp;m), de loin (10&nbsp;m) : elle règle la netteté demandée aux images. Le Studio rappelle le minimum et la valeur conseillée (aujourd’hui 72 et 150&nbsp;dpi).</td></tr>
+    </tbody>
+  </table>
+  <p>Au-delà de 12 pages, 100&nbsp;m² ou 20&nbsp;m de long, le format passe <strong>sur devis</strong> et le Studio le signale. Une très grande banderole est imprimée en panneaux (lés) avec recouvrement : les jonctions apparaissent en bleu, et un texte à cheval sur une jonction est signalé.</p>
+
+  <h2>8.6 Les contrôles avant impression</h2>
+  <p>Le Studio vérifie la composition en continu ; le compteur de la barre du haut donne le nombre de points et l’onglet <strong>Contrôles</strong> les détaille. Trois niveaux :</p>
+  <table>
+    <thead><tr><th style="width:20%">Niveau</th><th style="width:30%">Effet</th><th>Exemples</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-red">Critique</span></td><td>Bloque la finalisation : à corriger.</td><td>Texte hors du format, image introuvable sur l’appareil, photo d’exemple non remplacée, caractère absent de la police, format trop grand pour l’imprimeur.</td></tr>
+      <tr><td><span class="badge b-amber">Avertissement</span></td><td>Possible après accord explicite du client.</td><td>Texte hors zone de sécurité, sur un ourlet ou sous un œillet ; image trop peu nette pour la distance de lecture ; texte d’exemple du modèle.</td></tr>
+      <tr><td><span class="badge b-blue">Information</span></td><td>À savoir, sans action obligatoire.</td><td>Image un peu sous la définition conseillée, forme qui déborde la zone de sécurité, contraintes d’impression à confirmer par l’imprimeur.</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig">
+    <div class="shot"><img src="captures/guide-bs-controles.png" alt="Onglet Contrôles du Banner Studio"></div>
+    <figcaption><span class="fnum">Figure 18</span> — L’onglet Contrôles : trois avertissements (textes d’exemple du modèle), trois informations, et la légende des repères. <span class="src">Capture du 07/12/2026.</span></figcaption>
+  </figure>
+  <div class="callout warn">
+    <span class="ct">« Contraintes d’impression à confirmer par l’imprimeur »</span>
+    <p>Les marges, ourlets, œillets et seuils de netteté du Studio sont des valeurs prudentes, en attente de confirmation par l’imprimeur pilote. Cette information est normale aujourd’hui : chaque PDF est contrôlé par l’équipe avant production (chapitre 14).</p>
+  </div>
+
+  <h2>8.7 Finaliser ma demande</h2>
+  <figure class="fig small">
+    <div class="shot"><img src="captures/guide-bs-finaliser.png" alt="Fenêtre Finaliser ma demande"></div>
+    <figcaption><span class="fnum">Figure 19</span> — « Finaliser ma demande » : support, format, finition, nombre d’images, quantité et prix. Ici, hors grille : « Sur devis ». Les avertissements demandent de cocher « J’ai vérifié ces points ». <span class="src">Capture du 07/12/2026.</span></figcaption>
+  </figure>
+  <div class="steps">
+    <div class="step"><b>Relire le récapitulatif</b><p>Support, format, finition et nombre d’images. Choisir la <strong>quantité</strong> : un <strong>prix indicatif</strong> s’affiche s’il existe une ligne validée de la grille, sinon « Sur devis : Smart Vision vous adresse un prix ».</p></div>
+    <div class="step"><b>Lever les points signalés</b><p>Une alerte critique empêche de continuer. Les avertissements se lèvent en cochant « J’ai vérifié ces points, je continue quand même ».</p></div>
+    <div class="step"><b>« Continuer vers ma demande »</b><p>Le Studio prépare l’aperçu, puis ouvre le formulaire de commande : support, format, finition et quantité y sont repris et verrouillés, la prestation est « fichier prêt », sans frais de création.</p></div>
+    <div class="step"><b>Compléter et envoyer</b><p>Délai, livraison et coordonnées, comme une demande classique (chapitre 14). <strong>Aucun paiement à ce stade</strong> : Smart Vision adresse un devis.</p></div>
+    <div class="step"><b>Le PDF de production est fabriqué</b><p>Le serveur recontrôle tout, fabrique le PDF à l’échelle et le vérifie. Le client le retrouve dans le suivi de son devis.</p></div>
+  </div>
+  <p>« Décrire ma demande sans ce visuel » mène au formulaire classique, sans joindre la composition.</p>
+
+  <h2>8.8 Suivre et modifier son visuel</h2>
+  <p>Dans le <strong>suivi du devis</strong>, le client voit l’aperçu de son visuel et son état — <strong>prêt</strong>, <strong>en vérification</strong> ou <strong>en préparation</strong> — et télécharge le PDF quand il est prêt. Tant que le devis est <strong>Nouveau</strong> ou <strong>En analyse</strong>, il peut corriger son visuel sans refaire de demande :</p>
+  <div class="steps">
+    <div class="step"><b>Rouvrir le projet</b><p>« Modifier mon visuel » depuis le suivi, sur le même appareil ; ou rouvrir le projet dans le Studio, qui le reconnaît.</p></div>
+    <div class="step"><b>« Mettre à jour la demande DEV-… »</b><p>Le Studio propose la mise à jour, ou une nouvelle demande. La mise à jour garde le même <strong>support</strong>, le même <strong>format</strong> et la même <strong>finition</strong> : en changer modifie le prix et demande une nouvelle demande.</p></div>
+    <div class="step"><b>Une nouvelle version</b><p>Le visuel corrigé devient la version courante ; les précédentes restent visibles par l’équipe.</p></div>
+  </div>
+
+  <h2>8.9 Les projets</h2>
+  <p>Le bouton <strong>Projets</strong> liste les projets de l’appareil : ouvrir, copier, supprimer (après confirmation), créer un nouveau projet. <strong>Exporter</strong> enregistre le projet dans un fichier, <strong>sans les images</strong> ; <strong>Importer</strong> recrée toujours un nouveau projet et propose de rattacher les images manquantes. C’est la façon de passer un projet d’un appareil à un autre.</p>
+  <div class="two">
+    <div class="callout tip" style="margin-top:0;">
+      <span class="ct">Les bons réflexes</span>
+      <ul style="margin-bottom:0;">
+        <li>Partir du modèle le plus proche, puis remplacer chaque exemple.</li>
+        <li>Des photos de téléphone en pleine définition, jamais des captures d’écran.</li>
+        <li>Les textes importants dans la zone de sécurité, loin des œillets.</li>
+        <li>Un dernier coup d’œil à l’<strong>Aperçu</strong>, sans les repères.</li>
+      </ul>
+    </div>
+    <div class="callout warn" style="margin-top:0;">
+      <span class="ct">À savoir</span>
+      <ul style="margin-bottom:0;">
+        <li>Le prix affiché dans le Studio est indicatif ; le montant du devis fait foi.</li>
+        <li>Les couleurs imprimées peuvent différer de l’écran.</li>
+        <li>Vider les données du navigateur efface les projets : exportez-les d’abord.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- ============================ PARTIE B ============================ -->
-<section class="part">
+<section class="part compact">
   <div class="num">B</div>
   <div class="part-kicker">Partie B</div>
   <h1>Le tableau<br><em>de bord.</em></h1>
-  <p class="part-lead">Suivre les ventes, traiter les commandes, piloter l’atelier, transformer les devis en commandes et chiffrer les banderoles — avec les mêmes données, au même endroit.</p>
+  <p class="part-lead">Suivre les ventes, traiter les commandes, piloter l’atelier, transformer les devis en commandes, chiffrer les banderoles et fixer les prix — avec les mêmes données, au même endroit.</p>
   <ul class="part-list">
-    <li><b>07</b> Entrer dans le back-office</li>
-    <li><b>08</b> Lire le tableau de bord</li>
-    <li><b>09</b> Suivre les commandes</li>
-    <li><b>10</b> Piloter l’atelier</li>
-    <li><b>11</b> Traiter les devis</li>
-    <li><b>12</b> Banderoles &amp; grand format</li>
+    <li><b>09</b> Entrer dans le back-office</li>
+    <li><b>10</b> Lire le tableau de bord</li>
+    <li><b>11</b> Suivre les commandes</li>
+    <li><b>12</b> Piloter l’atelier</li>
+    <li><b>13</b> Traiter les devis</li>
+    <li><b>14</b> Banderoles &amp; grand format</li>
+    <li><b>15</b> Prix &amp; frais de livraison</li>
   </ul>
   <figure class="part-shot">
     <img src="captures/01-dashboard.png" alt="Tableau de bord Elembo">
@@ -1018,16 +1257,16 @@
   </figure>
 </section>
 
-<!-- ============================ CHAPITRE 7 ============================ -->
+<!-- ============================ CHAPITRE 9 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 07 · Côté équipe</p>
+    <p class="kicker">Chapitre 09 · Côté équipe</p>
     <h1>Entrer dans<br>le back-office.</h1>
     <p class="lead">Le back-office est réservé au personnel. Chaque compte possède un rôle, et ce rôle détermine les sections visibles et les actions autorisées.</p>
     <p class="meta">Connexion · rôles · permissions · sécurité</p>
   </div>
 
-  <h2>7.1 Se connecter</h2>
+  <h2>9.1 Se connecter</h2>
   <div class="steps">
     <div class="step"><b>Ouvrez <code>/admin/connexion</code></b><p>Ou cliquez sur « Se connecter » depuis le pied de page du site.</p></div>
     <div class="step"><b>Saisissez votre email professionnel</b><p>Celui fourni par l’administrateur, avec le rôle attribué.</p></div>
@@ -1040,22 +1279,22 @@
     <p>Un compte sans rôle attribué ne peut pas entrer dans le back-office. Demandez à un administrateur d’attribuer le rôle dans les métadonnées du compte. Le rôle n’est pas modifiable par l’utilisateur lui-même.</p>
   </div>
 
-  <h2>7.2 Les quatre rôles</h2>
+  <h2>9.2 Les quatre rôles</h2>
   <table>
     <thead><tr><th style="width:18%">Rôle</th><th>Ce qu’il peut faire</th><th style="width:27%">Ce qu’il ne peut pas faire</th></tr></thead>
     <tbody>
-      <tr><td><strong>Administrateur</strong></td><td>Tout : ventes, marges, commandes, devis, banderoles, atelier, partenaires et affectations, produits, clients, permissions.</td><td>—</td></tr>
-      <tr><td><strong>Commercial</strong></td><td>Devis, banderoles, commandes, clients, catalogue (hors prix et coûts), export ; proposer et annuler des affectations avec un tarif validé.</td><td>Modifier les prix ou les coûts, voir les marges, valider un partenaire.</td></tr>
-      <tr><td><strong>Atelier</strong></td><td>Vue atelier, dossiers de production, statuts de fabrication, stock ; partenaires en lecture ; proposer et annuler des affectations avec un tarif validé.</td><td>Voir les coordonnées complètes du client, les prix, les marges ou les montants d’affectation ; accéder aux banderoles.</td></tr>
-      <tr><td><strong>Finance</strong></td><td>Chiffre d’affaires, marges, coûts, prix, paiements, facturation ; banderoles ; tarifs des partenaires ; montants des affectations.</td><td>Traiter les devis, modifier la production, proposer des affectations.</td></tr>
+      <tr><td><strong>Administrateur</strong></td><td>Tout : ventes, marges, commandes, devis, banderoles et profils d’impression, atelier, partenaires et affectations (y compris la dérogation pour une commande non payée), produits, prix et frais de livraison, clients, permissions.</td><td>—</td></tr>
+      <tr><td><strong>Commercial</strong></td><td>Devis, banderoles et leur visuel, commandes, clients, catalogue (hors prix et coûts), export ; proposer et annuler des affectations d’une commande payée, avec un tarif validé — y compris l’impression d’une banderole, depuis sa fiche.</td><td>Modifier les prix ou les coûts, voir les marges, les tarifs des ateliers ou les montants d’affectation, valider un partenaire.</td></tr>
+      <tr><td><strong>Atelier</strong></td><td>Vue atelier, dossiers de production, statuts de fabrication, stock ; partenaires en lecture ; profils d’impression des banderoles ; proposer et annuler l’affectation d’une tâche d’une commande payée, avec un tarif validé.</td><td>Voir les coordonnées complètes du client, les prix, les marges, les tarifs ou les montants d’affectation ; accéder aux demandes de banderoles ou en proposer l’impression.</td></tr>
+      <tr><td><strong>Finance</strong></td><td>Chiffre d’affaires, marges, coûts, paiements, facturation ; prix des produits et frais de livraison ; banderoles ; tarifs des partenaires ; montants des affectations.</td><td>Traiter les devis, modifier la production, proposer des affectations.</td></tr>
     </tbody>
   </table>
 
-  <h2>7.3 L’interface</h2>
-  <p>La colonne de gauche donne accès aux neuf rubriques : <strong>Tableau de bord</strong>, <strong>Commandes</strong>, <strong>Devis</strong>, <strong>Banderoles</strong>, <strong>Atelier</strong>, <strong>Partenaires</strong>, <strong>Affectations</strong>, <strong>Produits</strong> et <strong>Clients</strong>. Les entrées que votre rôle ne permet pas ne sont pas affichées — et les pages revérifient le droit côté serveur.</p>
+  <h2>9.3 L’interface</h2>
+  <p>La colonne de gauche donne accès aux rubriques : <strong>Tableau de bord</strong>, <strong>Commandes</strong>, <strong>Devis</strong>, <strong>Banderoles</strong>, <strong>Atelier</strong>, <strong>Partenaires</strong>, <strong>Affectations</strong>, <strong>Produits</strong> et <strong>Clients</strong>. Le rôle Atelier, qui n’a pas la rubrique Banderoles, y voit à la place <strong>Profils d’impression</strong>. Les entrées que votre rôle ne permet pas ne sont pas affichées — et les pages revérifient le droit côté serveur.</p>
   <p>En bas de la colonne, vous retrouvez votre nom, votre rôle, <strong>Se connecter</strong> (ou <strong>Se déconnecter</strong>) et un lien vers le site public.</p>
 
-  <h2>7.4 Les bonnes pratiques de sécurité</h2>
+  <h2>9.4 Les bonnes pratiques de sécurité</h2>
   <div class="two">
     <div class="card">
       <h3>À faire</h3>
@@ -1078,19 +1317,19 @@
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 8 ============================ -->
+<!-- ============================ CHAPITRE 10 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 08 · Côté équipe</p>
+    <p class="kicker">Chapitre 10 · Côté équipe</p>
     <h1>Lire le<br>tableau de bord.</h1>
     <p class="lead">Le tableau de bord répond à trois questions : combien avons-nous vendu, qu’y a-t-il à traiter maintenant, et où se situent les marges et les tensions de stock ?</p>
     <p class="meta">Période · indicateurs · À traiter · marges · graphiques</p>
   </div>
 
-  <h2>8.1 Choisir la période</h2>
+  <h2>10.1 Choisir la période</h2>
   <p>Les boutons en haut à droite changent la période de référence : <strong>7 jours</strong>, <strong>30 jours</strong>, <strong>90 jours</strong>, <strong>12 derniers mois</strong> ou une période <strong>personnalisée</strong> (date de début et date de fin). Les indicateurs de la période sont recalculés ; ceux marqués « en cours » ne suivent pas la période.</p>
 
-  <h2>8.2 Les six indicateurs</h2>
+  <h2>10.2 Les six indicateurs</h2>
   <table>
     <thead><tr><th style="width:28%">Indicateur</th><th>Définition</th><th style="width:20%">Lecture</th></tr></thead>
     <tbody>
@@ -1103,7 +1342,7 @@
     </tbody>
   </table>
 
-  <h2>8.3 « À traiter » : la file d’action</h2>
+  <h2>10.3 « À traiter » : la file d’action</h2>
   <p>Cette carte rassemble les actions concrètes du moment. Chaque badge est cliquable et ouvre la liste pré-filtrée correspondante.</p>
   <div class="two">
     <div class="card"><h3>Commandes payées à lancer</h3><p>Paiement confirmé, production pas encore démarrée. C’est la priorité absolue : un client a payé.</p></div>
@@ -1114,7 +1353,7 @@
     <div class="card"><h3>Prêtes / en livraison</h3><p>Commandes qui sortent de l’atelier et doivent être remises au client.</p></div>
   </div>
 
-  <h2>8.4 Les indicateurs de marge</h2>
+  <h2>10.4 Les indicateurs de marge</h2>
   <p>La carte <strong>« Indicateurs de marge »</strong> calcule la marge sur les commandes payées de la période :</p>
   <div class="flow">
     <span class="node">Ventes hors livraison</span><span class="arrow">−</span>
@@ -1124,7 +1363,7 @@
   </div>
   <p>Le coût de revient additionne les articles et la sous-traitance. Si une commande payée n’a pas de coût renseigné, un avertissement le signale : la marge est alors <strong>surestimée</strong>. Pensez à renseigner le coût des produits au catalogue ou des lignes dans la fiche commande.</p>
 
-  <h2>8.5 Les graphiques et les listes</h2>
+  <h2>10.5 Les graphiques et les listes</h2>
   <table>
     <thead><tr><th style="width:28%">Bloc</th><th>Ce qu’il montre</th><th style="width:26%">Question à se poser</th></tr></thead>
     <tbody>
@@ -1137,10 +1376,10 @@
 
   <figure class="fig">
     <div class="shot"><img src="captures/01-dashboard.png" alt="Tableau de bord complet avec indicateurs, marges, graphique et alertes"></div>
-    <figcaption><span class="fnum">Figure 13</span> — Le tableau de bord complet sur 90 jours. En haut, les six indicateurs et la file « À traiter » ; au milieu, les marges et le chiffre d’affaires encaissé ; en bas, les ventes par catégorie, les produits les plus vendus et les alertes de stock. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 20</span> — Le tableau de bord complet sur 90 jours. En haut, les six indicateurs et la file « À traiter » ; au milieu, les marges et le chiffre d’affaires encaissé ; en bas, les ventes par catégorie, les produits les plus vendus et les alertes de stock. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
-  <h2>8.6 La lecture en trois minutes</h2>
+  <h2>10.6 La lecture en trois minutes</h2>
   <div class="steps">
     <div class="step"><b>Commencez par « À traiter »</b><p>Y a-t-il des commandes payées non lancées ? Des tâches en retard ? Des devis sans réponse ?</p></div>
     <div class="step"><b>Regardez le chiffre d’affaires et les commandes payées</b><p>Le volume encaissé correspond-il à la période ? Le nombre de commandes est-il cohérent avec le panier moyen ?</p></div>
@@ -1154,22 +1393,22 @@
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 9 ============================ -->
+<!-- ============================ CHAPITRE 11 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 09 · Côté équipe</p>
+    <p class="kicker">Chapitre 11 · Côté équipe</p>
     <h1>Suivre<br>les commandes.</h1>
     <p class="lead">La liste des commandes est le poste de conduite commercial : on y cherche une référence, on filtre par statut ou par paiement, on exporte, puis on ouvre la fiche pour agir.</p>
     <p class="meta">Liste · filtres · détail · statuts · export</p>
   </div>
 
-  <h2>9.1 La liste et les filtres</h2>
+  <h2>11.1 La liste et les filtres</h2>
   <p>La recherche accepte une <strong>référence</strong>, un <strong>nom</strong>, un <strong>téléphone</strong> ou un <strong>email</strong> (selon votre rôle). Les filtres permettent de croiser le statut de commande, le statut de paiement et une plage de dates de création.</p>
   <p>Les onglets de statut affichent le nombre de commandes correspondantes : <strong>Toutes</strong>, <strong>Brouillon</strong>, <strong>À valider</strong>, <strong>En attente de paiement</strong>, <strong>Payée</strong>, <strong>À produire</strong>, <strong>En production</strong>, <strong>Contrôle qualité</strong>, <strong>Prête</strong>, <strong>En livraison</strong>, <strong>Livrée</strong>, <strong>Annulée</strong>, <strong>Remboursement à traiter</strong>.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-commandes-crop.png" alt="Liste des commandes dans le back-office"></div>
-    <figcaption><span class="fnum">Figure 14</span> — La liste des commandes : recherche, filtre de paiement, dates, onglets de statut et export. Chaque ligne montre la référence, le client, le statut, le paiement, le total, la marge et la date de création. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 21</span> — La liste des commandes : recherche, filtre de paiement, dates, onglets de statut et export. Chaque ligne montre la référence, le client, le statut, le paiement, le total, la marge et la date de création. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
   <table>
@@ -1186,15 +1425,15 @@
     </tbody>
   </table>
 
-  <h2>9.2 Les exports</h2>
+  <h2>11.2 Les exports</h2>
   <p>Deux exports CSV sont disponibles en haut de la liste : <strong>Exporter (CSV)</strong> pour la vue commande et <strong>Exporter le détail des lignes</strong> pour le détail article par article. Les filtres actifs sont repris dans l’export. Ces fichiers servent à la comptabilité, au suivi commercial et aux réconciliations.</p>
 
-  <h2>9.3 La fiche commande</h2>
+  <h2>11.3 La fiche commande</h2>
   <p>Un clic sur une référence ouvre la fiche. Elle rassemble tout ce qu’il faut pour décider et agir.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/03-commande.png" alt="Fiche détaillée d’une commande"></div>
-    <figcaption><span class="fnum">Figure 15</span> — La fiche commande : articles et quantités, fichiers de production, paiement, historique, et à droite les actions, le client, les notes et les jalons. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 22</span> — La fiche commande : articles et quantités, fichiers de production, paiement, historique, et à droite les actions, le client, les notes et les jalons. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
   <div class="two">
@@ -1219,7 +1458,7 @@
     </div>
   </div>
 
-  <h2>9.4 Agir sur une commande</h2>
+  <h2>11.4 Agir sur une commande</h2>
   <table>
     <thead><tr><th style="width:26%">Action</th><th>Règle</th></tr></thead>
     <tbody>
@@ -1236,33 +1475,37 @@
     <p>Le paiement confirmé passe la commande « Payée », mais la production reste « À faire ». C’est à l’équipe de la passer à « À produire », puis à « En production ». Le système ne lance jamais la fabrication tout seul.</p>
   </div>
 
-  <h2>9.5 Les cas particuliers</h2>
+  <h2>11.5 Les cas particuliers</h2>
   <div class="two">
     <div class="card"><h3>Commande payée non lancée</h3><p>Elle apparaît dans « À traiter » et dans la vue atelier. Priorité : la lancer en production le jour même.</p></div>
     <div class="card"><h3>Paiement en anomalie</h3><p>Vérifiez la transaction et le montant. Ne relancez pas un paiement sans avoir compris la cause.</p></div>
-    <div class="card"><h3>Remboursement</h3><p>Le statut « Remboursement à traiter » est une file de traitement, pas une preuve de remboursement effectif. Le paiement doit ensuite être marqué « Remboursé ».</p></div>
+    <div class="card"><h3>Remboursement</h3><p>Le statut « Remboursement à traiter » est une file de traitement, pas une preuve de remboursement effectif. Le paiement doit ensuite être marqué « Remboursé ». C’est le seul chemin pour annuler une commande payée.</p></div>
     <div class="card"><h3>Annulation</h3><p>Possible uniquement depuis les statuts prévus. Une commande annulée est terminale et ne peut plus avancer.</p></div>
+  </div>
+  <div class="callout warn">
+    <span class="ct">L’atelier partenaire est prévenu automatiquement</span>
+    <p>Quand une commande passe « Remboursement à traiter » ou « Annulée », les travaux confiés à des ateliers partenaires s’arrêtent dans la même opération : les propositions en attente sont annulées, et un travail accepté l’est aussi tant que la commande n’a pas été livrée. L’atelier reçoit l’e-mail d’annulation. Après livraison, le travail accepté est conservé : c’est au staff de le clôturer ou de l’annuler.</p>
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 10 ============================ -->
+<!-- ============================ CHAPITRE 12 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 10 · Côté équipe</p>
+    <p class="kicker">Chapitre 12 · Côté équipe</p>
     <h1>Piloter<br>l’atelier.</h1>
     <p class="lead">La vue atelier montre les commandes payées à lancer et celles en fabrication. Chaque carte donne accès au dossier de production et à l’étape suivante.</p>
     <p class="meta">Vue atelier · cartes · dossier · étapes</p>
   </div>
 
-  <h2>10.1 La vue atelier</h2>
+  <h2>12.1 La vue atelier</h2>
   <p>Les filtres reprennent les étapes de fabrication : <strong>Tout</strong>, <strong>Payée</strong>, <strong>À produire</strong>, <strong>En production</strong>, <strong>Contrôle qualité</strong>, <strong>Prête</strong>, et un filtre <strong>En retard</strong>. Le filtre <strong>Prestataire</strong> permet de ne voir que les commandes confiées à un atelier partenaire.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/04-atelier.png" alt="Vue atelier avec les cartes de commandes"></div>
-    <figcaption><span class="fnum">Figure 16</span> — La vue atelier : une carte par commande, avec les quantités par taille et couleur, la tâche d’atelier, l’état des fichiers et le bouton d’étape suivante. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 23</span> — La vue atelier : une carte par commande, avec les quantités par taille et couleur, la tâche d’atelier, l’état des fichiers et le bouton d’étape suivante. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
-  <h2>10.2 Anatomie d’une carte</h2>
+  <h2>12.2 Anatomie d’une carte</h2>
   <table>
     <thead><tr><th style="width:24%">Élément</th><th>Ce qu’il faut vérifier</th></tr></thead>
     <tbody>
@@ -1275,7 +1518,7 @@
     </tbody>
   </table>
 
-  <h2>10.3 Le flux de fabrication</h2>
+  <h2>12.3 Le flux de fabrication</h2>
   <div class="flow">
     <span class="node hot">Payée</span><span class="arrow">→</span>
     <span class="node">À produire</span><span class="arrow">→</span>
@@ -1292,12 +1535,12 @@
     <p>La vue atelier ne montre que les commandes payées. Une commande non payée ne doit jamais être imprimée. Si un doute existe sur un paiement, vérifiez la fiche commande avant de lancer quoi que ce soit.</p>
   </div>
 
-  <h2>10.4 Le dossier de production</h2>
+  <h2>12.4 Le dossier de production</h2>
   <p>Le dossier rassemble la fiche technique et les fichiers. Il s’ouvre depuis la carte atelier ou depuis la fiche commande.</p>
 
   <figure class="fig small">
     <div class="shot"><img src="captures/05-dossier.png" alt="Dossier de production d’une commande"></div>
-    <figcaption><span class="fnum">Figure 17</span> — Le dossier de production : fiche technique, quantités, fichiers, étapes de fabrication et consignes. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 24</span> — Le dossier de production : fiche technique, quantités, fichiers, étapes de fabrication et consignes. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
   <div class="two">
@@ -1317,16 +1560,17 @@
         <li>Ajout d’étapes : impression DTF, pressage, broderie, encadrement…</li>
         <li>Prestataire, date prévue, coût et instructions.</li>
         <li>Chaque étape a son état : à faire, en cours, terminé, bloqué, annulé.</li>
+        <li>Annuler une étape annule le travail confié à un atelier ; une étape ne passe pas « Terminé » tant qu’un atelier n’a pas répondu à sa proposition.</li>
       </ul>
     </div>
   </div>
 
   <div class="callout tip">
     <span class="ct">Sous-traiter une étape</span>
-    <p>Chaque étape porte un formulaire <strong>Proposer à un atelier</strong> : l’étape est proposée à un partenaire validé, à un montant figé, et sa réponse s’affiche sous l’étape. Voir le chapitre 14.</p>
+    <p>Chaque étape d’une commande <strong>payée</strong> porte un formulaire <strong>Proposer à un atelier</strong> : l’étape est proposée à un partenaire validé, à un montant calculé et figé par la base, et sa réponse s’affiche sous l’étape. Exception : l’étape « Impression grand format » d’une commande issue d’une banderole se propose depuis la fiche de la banderole, vers laquelle le dossier renvoie. Voir le chapitre 17.</p>
   </div>
 
-  <h2>10.5 Télécharger et transmettre les fichiers</h2>
+  <h2>12.5 Télécharger et transmettre les fichiers</h2>
   <p>Les fichiers sont accessibles par des <strong>liens signés valables 60 secondes</strong>. Chaque téléchargement est tracé dans l’historique. Téléchargez les visuels avant de transmettre le dossier à un prestataire, et vérifiez que le nombre de visuels correspond aux zones personnalisées.</p>
 
   <div class="contact-strip">
@@ -1335,16 +1579,16 @@
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 11 ============================ -->
+<!-- ============================ CHAPITRE 13 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 11 · Côté équipe</p>
+    <p class="kicker">Chapitre 13 · Côté équipe</p>
     <h1>Traiter<br>les devis.</h1>
     <p class="lead">Le devis est un objet distinct de la commande. Il se traite, se propose, se valide, puis se transforme explicitement en commande. Rien n’est automatique.</p>
     <p class="meta">Pipeline · analyse · proposition · conversion</p>
   </div>
 
-  <h2>11.1 Le pipeline en sept étapes</h2>
+  <h2>13.1 Le pipeline en sept étapes</h2>
   <div class="flow">
     <span class="node">Demande reçue</span><span class="arrow">→</span>
     <span class="node">Analyse</span><span class="arrow">→</span>
@@ -1355,7 +1599,7 @@
     <span class="node valid">Paiement reçu</span>
   </div>
 
-  <h2>11.2 Dérouler le traitement</h2>
+  <h2>13.2 Dérouler le traitement</h2>
   <div class="steps">
     <div class="step"><b>Analyser la demande</b><p>Vérifiez la faisabilité technique, les fournitures, la sous-traitance, le délai et le coût estimé. Consignez l’analyse dans la fiche.</p></div>
     <div class="step"><b>Proposer un prix</b><p>Renseignez le montant proposé, la marge estimée et les conditions (délai, livraison, BAT).</p></div>
@@ -1367,10 +1611,10 @@
 
   <figure class="fig">
     <div class="shot"><img src="captures/06-devis.png" alt="Fiche d’un devis avec les sept étapes du pipeline"></div>
-    <figcaption><span class="fnum">Figure 18</span> — Une demande de devis arrivée au bout du pipeline : demande, analyse, proposition, prix validé, acceptation, transformation en commande et paiement reçu. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 25</span> — Une demande de devis arrivée au bout du pipeline : demande, analyse, proposition, prix validé, acceptation, transformation en commande et paiement reçu. <span class="src">Capture du 12/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
-  <h2>11.3 Les règles à retenir</h2>
+  <h2>13.3 Les règles à retenir</h2>
   <table>
     <thead><tr><th style="width:34%">Règle</th><th>Conséquence</th></tr></thead>
     <tbody>
@@ -1388,21 +1632,21 @@
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 12 ============================ -->
+<!-- ============================ CHAPITRE 14 ============================ -->
 <section class="chapter newpage">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 12 · Côté équipe</p>
+    <p class="kicker">Chapitre 14 · Côté équipe</p>
     <h1>Banderoles<br>&amp; grand format.</h1>
     <p class="lead">Une demande de banderole est un devis Elembo : même suivi client, même acceptation en ligne, même paiement MTN MoMo. La rubrique Banderoles y ajoute le chiffrage, l’imprimeur partenaire et la rentabilité de chaque commande.</p>
-    <p class="meta">Demande client · chiffrage · imprimeur · rentabilité</p>
+    <p class="meta">Demande client · visuel du Studio · profils · imprimeur · rentabilité</p>
   </div>
 
-  <h2>12.1 Côté client : la demande</h2>
-  <p>La page publique <code>/banderoles</code> présente les usages (deuil et hommage, églises et ministères, événements, publicité, institutions, autres supports), des modèles d’inspiration et trois entrées : <strong>Commander une banderole</strong>, <strong>Personnaliser mon visuel</strong> et <strong>Demander un devis</strong>. Le parcours de commande tient en six étapes : l’utilisation, les caractéristiques (dimensions libres au centimètre, quantité, finition, délai, aperçu aux proportions réelles), la prestation (fichier prêt ou création graphique), les fichiers, le prix, puis les coordonnées. Le client est ensuite redirigé vers le suivi de son devis.</p>
+  <h2>14.1 Côté client : la demande</h2>
+  <p>La page publique <code>/banderoles</code> présente les usages (deuil et hommage, églises et ministères, événements, publicité, institutions, autres supports), des modèles d’inspiration et trois entrées : <strong>Commander une banderole</strong>, <strong>Créer mon visuel en ligne</strong> (le Banner Studio, chapitre 8) et <strong>Demander un devis</strong>. Le parcours de commande tient en six étapes : l’utilisation, les caractéristiques (dimensions libres au centimètre, quantité, finition, délai, aperçu aux proportions réelles), la prestation (fichier prêt ou création graphique), les fichiers, le prix, puis les coordonnées. Le client est ensuite redirigé vers le suivi de son devis.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-banderoles-public.png" alt="Page publique Banderoles et grand format"></div>
-    <figcaption><span class="fnum">Figure 19</span> — La page publique des banderoles : usages, modèles d’inspiration et accès au parcours de commande. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 26</span> — La page publique des banderoles : les trois entrées, dont « Créer mon visuel en ligne », et des modèles d’inspiration. <span class="src">Capture du 07/12/2026, site public.</span></figcaption>
   </figure>
 
   <div class="callout warn">
@@ -1410,25 +1654,25 @@
     <p>Seule une ligne <strong>validée</strong> de la grille d’estimation produit un prix en ligne ; sinon la demande affiche « Sur devis » (urgence, création graphique, format plus large que la laize, support « autre »…). Dans tous les cas, le prix est confirmé par Smart Vision avant toute commande : aucun paiement n’est demandé sur un montant provisoire.</p>
   </div>
 
-  <h2>12.2 La liste des demandes</h2>
+  <h2>14.2 La liste des demandes</h2>
   <p>La rubrique <strong>Banderoles</strong> (administrateur, commercial, finance) ouvre sur quatre indicateurs : <strong>À traiter</strong>, <strong>Urgentes en cours</strong>, <strong>Ventes encaissées</strong> et <strong>Marge brute</strong> (ces deux derniers pour l’administrateur et la finance). Les pastilles filtrent par état — de « Nouvelle demande » à « Livrée » — et la recherche porte sur la référence, le nom, l’organisation ou le téléphone.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-banderoles-liste.png" alt="Liste des demandes de banderoles dans le back-office"></div>
-    <figcaption><span class="fnum">Figure 20</span> — La liste des demandes : délai demandé, état dérivé du devis et de la commande, prix, marge et imprimeur. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 27</span> — La liste des demandes : délai demandé, état dérivé du devis et de la commande, prix, marge et imprimeur. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
   <div class="callout">
     <span class="ct">Et le rôle Atelier&nbsp;?</span>
-    <p>L’atelier n’a pas accès aux demandes commerciales. Il retrouve l’impression grand format dans sa vue <strong>Atelier</strong> habituelle, avec l’imprimeur affecté et la date prévue.</p>
+    <p>L’atelier n’a pas accès aux demandes commerciales. Il retrouve l’impression grand format dans sa vue <strong>Atelier</strong> habituelle, avec l’imprimeur affecté et la date prévue, et tient à jour les <strong>Profils d’impression</strong> (14.6).</p>
   </div>
 
-  <h2>12.3 La fiche d’une demande</h2>
-  <p>La fiche se lit de haut en bas, en sept blocs numérotés. La colonne de droite rappelle le client, l’<strong>imprimeur partenaire</strong> — jamais communiqué au client — et l’historique du devis.</p>
+  <h2>14.3 La fiche d’une demande</h2>
+  <p>La fiche se lit de haut en bas, en sept blocs numérotés. Pour une demande venue du Banner Studio, la carte du <strong>visuel</strong> s’y ajoute (14.5). La colonne de droite rappelle le client, l’<strong>imprimeur partenaire</strong> — jamais communiqué au client — et l’historique du devis.</p>
 
   <figure class="fig">
     <div class="shot"><img src="captures/guide-banderole-fiche.png" alt="Fiche d’une demande de banderole"></div>
-    <figcaption><span class="fnum">Figure 21</span> — La fiche d’une banderole : la demande et son aperçu, le chiffrage, le client et l’imprimeur avec son tarif validé. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 28</span> — La fiche d’une banderole : la demande et son aperçu, le chiffrage, le client et l’imprimeur avec son tarif validé. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
 
   <table>
@@ -1438,26 +1682,54 @@
       <tr><td><strong>2 · Chiffrage</strong></td><td>Saisir le prix de vente de l’impression, les frais de création, les dates et les coûts estimés (confidentiels). Le coût imprimeur est suggéré à partir du tarif validé de l’atelier.</td></tr>
       <tr><td><strong>3 · Proposition</strong></td><td>La proposition commerciale est générée depuis le chiffrage ; elle reste modifiable avant l’envoi.</td></tr>
       <tr><td><strong>4 · Validation</strong></td><td>Prendre la demande en charge ou la refuser avec un motif. La réponse du client reçue par téléphone ou WhatsApp s’enregistre ici.</td></tr>
-      <tr><td><strong>5 · Commande et paiement</strong></td><td>Après acceptation, la commande et son paiement suivent le cycle habituel (chapitres 9 et 11).</td></tr>
-      <tr><td><strong>6 · Production</strong></td><td>Proposer l’impression à un atelier partenaire (chapitre 14), suivre sa réponse et fixer le planning.</td></tr>
+      <tr><td><strong>5 · Commande et paiement</strong></td><td>Après acceptation, la commande et son paiement suivent le cycle habituel (chapitres 11 et 13).</td></tr>
+      <tr><td><strong>6 · Production</strong></td><td>Une fois la commande payée, proposer l’impression à un atelier partenaire (chapitre 17), suivre sa réponse et fixer le planning. C’est la seule voie : la tâche « Impression grand format » du dossier de production ne s’affecte pas elle-même.</td></tr>
       <tr><td><strong>7 · Rentabilité</strong></td><td>Comparer la marge estimée et la marge réelle, puis saisir les coûts réellement payés.</td></tr>
     </tbody>
   </table>
 
-  <h2>12.4 Dérouler une demande</h2>
+  <h2>14.4 Dérouler une demande</h2>
   <div class="steps">
     <div class="step"><b>Chiffrer et prendre en charge</b><p>Renseignez le prix de vente et les coûts estimés, puis « Enregistrer et prendre en charge ».</p></div>
     <div class="step"><b>Envoyer la proposition</b><p>Relisez la proposition générée et transmettez-la : le client la retrouve dans son suivi de devis.</p></div>
     <div class="step"><b>Recueillir l’acceptation</b><p>Le client accepte en ligne ; une réponse reçue par téléphone ou WhatsApp s’enregistre au bloc 4.</p></div>
     <div class="step"><b>Encaisser</b><p>La commande créée suit le parcours de paiement habituel (MTN MoMo ou confirmation dans la fiche commande).</p></div>
-    <div class="step"><b>Confier l’impression</b><p>Au bloc 6, proposez le travail à un imprimeur validé ; la surface est reprise comme quantité de base.</p></div>
+    <div class="step"><b>Confier l’impression</b><p>Commande payée, au bloc 6, proposez le travail à un imprimeur validé : la surface de la demande est reprise comme quantité de base. À l’acceptation, la tâche d’impression de la commande reçoit le même imprimeur.</p></div>
     <div class="step"><b>Suivre la marge</b><p>Au bloc 7, remplacez les coûts estimés par les coûts payés (facture imprimeur, coursier…).</p></div>
   </div>
 
-  <h2>12.5 La rentabilité</h2>
+  <h2>14.5 Le visuel d’une demande du Studio</h2>
+  <p>Une demande faite depuis le Banner Studio arrive avec son projet, son aperçu, ses images et un <strong>PDF de production</strong> fabriqué et vérifié par le serveur. La fiche de la banderole affiche la carte <strong>Visuel</strong> (administrateur, commercial) :</p>
+  <table>
+    <thead><tr><th style="width:26%">Élément</th><th>Ce qu’il faut regarder</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Aperçu et état</strong></td><td><span class="badge b-green">Prêt pour l’impression</span> : PDF fabriqué et contrôlé. <span class="badge b-blue">Rendu en cours</span>. <span class="badge b-amber">À revoir</span> : un point bloque l’impression (format qui ne passe plus chez l’imprimeur, image manquante…), sans PDF. <span class="badge b-red">Échec du rendu</span> : incident de fabrication ; « Lancer le rendu » ou « Régénérer le visuel » le relance.</td></tr>
+      <tr><td><strong>Profil appliqué</strong></td><td>Le profil d’impression utilisé (14.6). Si le profil a changé depuis, la carte le signale.</td></tr>
+      <tr><td><strong>Points signalés</strong></td><td>Les avertissements acceptés par le client : texte près d’un œillet, image peu nette…</td></tr>
+      <tr><td><strong>Fichiers et versions</strong></td><td><strong>PDF d’impression</strong> (<code>visuel-banner-vN.pdf</code>), <strong>Fiche de production</strong> (<code>fiche-production-vN.txt</code>) et <strong>Projet (JSON)</strong>, pour chaque version : envoyée par le client, régénérée par l’équipe, remplacée.</td></tr>
+      <tr><td><strong>Régénérer le visuel</strong></td><td>Refait le PDF du même visuel avec le profil actuel : une nouvelle version, les précédentes restent. Possible jusqu’à l’acceptation du devis.</td></tr>
+      <tr><td><strong>Recopier dans la commande</strong></td><td>À la conversion du devis, le visuel est recopié dans la commande et conservé 24&nbsp;mois. Si la copie a échoué, ce bouton la relance.</td></tr>
+    </tbody>
+  </table>
+  <p>Quand un imprimeur <strong>accepte</strong> l’impression, le visuel est refait automatiquement avec son profil. S’il ne passe plus — laize trop étroite, par exemple —, il passe « à revoir » et l’équipe est alertée par e-mail et Telegram ; la décision de l’imprimeur reste acquise. Un client qui corrige son visuel (chapitre 8) produit une nouvelle version, visible ici.</p>
+  <div class="callout danger">
+    <span class="ct">Chaque PDF est contrôlé avant production</span>
+    <p>Tant que les profils d’impression ne sont pas validés avec l’imprimeur pilote, ouvrez le PDF et vérifiez dimensions, textes, finitions et netteté avant de lancer l’impression. Un visuel « à revoir » demande toujours une décision humaine avant le devis.</p>
+  </div>
+
+  <h2>14.6 Les profils d’impression</h2>
+  <p>La page <strong>Banderoles → Profils d’impression</strong> (administrateur, atelier) décrit ce que chaque imprimeur sait faire, par support : marges de sécurité, ourlets, espacement et diamètre des œillets, bandes réservées, laize, longueur maximale, découpe en panneaux de 5&nbsp;m ou page unique, définition attendue des images.</p>
+  <ul>
+    <li><strong>Profil public</strong> : un par support, utilisé tant qu’aucun imprimeur n’est affecté. Ce sont des valeurs prudentes, livrées <span class="badge b-amber">À valider</span>.</li>
+    <li><strong>Profil d’un imprimeur</strong> : créé depuis le profil public et, pour la laize et la longueur, depuis sa capacité validée dans Elembo Partners. Un écart entre le profil et la capacité est signalé.</li>
+    <li><strong>Validation nominative</strong> : la case « l’imprimeur a confirmé ces valeurs » enregistre la validation au nom de la personne. Toute valeur modifiée retire la validation et crée une nouvelle version.</li>
+    <li>Tant qu’un profil n’est pas validé, le client et la fiche de production lisent des contraintes « à confirmer ». Un profil peut être archivé.</li>
+  </ul>
+
+  <h2>14.7 La rentabilité</h2>
   <figure class="fig small">
     <div class="shot"><img src="captures/guide-banderole-production.png" alt="Production chez l’imprimeur et rentabilité d’une banderole"></div>
-    <figcaption><span class="fnum">Figure 22</span> — Le bloc Production montre l’affectation acceptée par l’imprimeur ; le bloc Rentabilité compare l’estimé et le réel. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 29</span> — Le bloc Production montre l’affectation acceptée par l’imprimeur ; le bloc Rentabilité compare l’estimé et le réel. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
   <div class="two">
     <div class="card">
@@ -1474,10 +1746,74 @@
     <p>Tant qu’un coût réel n’est pas saisi, la marge finale est surestimée. Le tableau de bord général garde sa propre définition (marge produit hors livraison facturée) : pour une banderole, l’écart entre les deux vaut les frais de livraison.</p>
   </div>
 
-  <h2>12.6 La grille d’estimation</h2>
+  <h2>14.8 La grille d’estimation</h2>
   <p>Le bouton <strong>Grille d’estimation</strong> (administrateur et finance) ouvre la grille de vente. Elle est livrée sans aucun montant : une ligne n’estime un prix qu’une fois <strong>validée</strong>, de façon nominative et datée, et toute modification d’un montant retire la validation.</p>
   <div class="intro-box">
     <b>La formule.</b> Prix d’une pièce = le plus grand du minimum et de (surface × prix au m² + périmètre × supplément de finition au mètre), arrondi à la centaine ; total = prix d’une pièce × quantité + création (une fois), hors livraison.
+  </div>
+</section>
+
+<!-- ============================ CHAPITRE 15 ============================ -->
+<section class="chapter newpage">
+  <div class="chapter-head">
+    <p class="kicker">Chapitre 15 · Côté équipe</p>
+    <h1>Prix &amp; frais<br>de livraison.</h1>
+    <p class="lead">Le prix des produits du studio — T-shirts, casquette, mug — et les frais de livraison se règlent dans la rubrique Produits, sans redéploiement. Une modification s’applique immédiatement au paiement, et en quelques minutes au plus sur tout le site.</p>
+    <p class="meta">Produits · statut du prix · disponibilité · livraison · effets</p>
+  </div>
+
+  <h2>15.1 Où régler quoi</h2>
+  <table>
+    <thead><tr><th style="width:30%">Quoi</th><th style="width:40%">Où</th><th>Qui peut modifier</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Prix et coût d’un produit</strong>, statut du prix</td><td><strong>Produits</strong> → fiche du produit → <strong>Prix et coût</strong></td><td>Administrateur, finance.</td></tr>
+      <tr><td><strong>Produit actif / disponible</strong></td><td><strong>Produits</strong>, colonnes Actif et Disponible (bascules)</td><td>Administrateur, commercial.</td></tr>
+      <tr><td><strong>Frais par ville</strong>, délai maximal, statut des frais</td><td><strong>Produits</strong> → <strong>Frais de livraison</strong></td><td>Administrateur, finance.</td></tr>
+    </tbody>
+  </table>
+  <p>Chaque modification est inscrite au journal d’audit. La fiche d’un produit indique qui a validé son prix, et quand.</p>
+
+  <h2>15.2 Les trois statuts d’un prix</h2>
+  <table>
+    <thead><tr><th style="width:24%">Statut</th><th>Effet sur le site</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-grey">Test</span></td><td>Prix de travail : jamais affiché comme un prix public, jamais encaissé.</td></tr>
+      <tr><td><span class="badge b-amber">Provisoire</span></td><td>Prix à l’étude : le site affiche <strong>« Prix sur demande »</strong> (ou « à confirmer » dans le studio) et oriente vers le devis ou WhatsApp. C’est le cas du mug au 7 décembre 2026.</td></tr>
+      <tr><td><span class="badge b-green">Validé (facturable)</span></td><td>Le prix s’affiche et le paiement MTN MoMo s’ouvre — si le produit est aussi <strong>actif</strong> et <strong>disponible</strong>. La fiche indique alors « Vendable en ligne ».</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <span class="ct">Prix validé ne suffit pas toujours</span>
+    <p>Le paiement en ligne exige aussi que le <strong>procédé</strong> choisi et les zones utilisées soient validés par l’atelier (chapitres 3 à 5). Un prix validé sur un procédé « à valider » laisse le paiement fermé.</p>
+  </div>
+
+  <h2>15.3 Changer un prix</h2>
+  <div class="steps">
+    <div class="step"><b>Ouvrir la fiche du produit</b><p>Rubrique <strong>Produits</strong>, puis le produit (par exemple « Casquette Elembo »).</p></div>
+    <div class="step"><b>Saisir le prix et le coût</b><p>Dans <strong>Prix et coût</strong> : le prix de vente en FCFA, le coût de revient (pour la marge) et le statut.</p></div>
+    <div class="step"><b>Enregistrer</b><p>Le paiement lit le nouveau prix dès la demande suivante ; la boutique, les fiches et le studio sont mis à jour à l’enregistrement, et au plus tard en 5 minutes.</p></div>
+    <div class="step"><b>Vérifier</b><p>Ouvrez la fiche boutique et le studio du produit : le prix affiché doit être le nouveau.</p></div>
+  </div>
+
+  <h2>15.4 Les frais de livraison</h2>
+  <p>La page <strong>Frais de livraison</strong> donne un champ par ville desservie (Brazzaville, Pointe-Noire), le <strong>délai maximal</strong> en jours et le statut des frais : <strong>Test</strong>, <strong>Provisoires</strong> ou <strong>Validés</strong>. Les villes elles-mêmes ne s’ajoutent pas depuis cette page.</p>
+  <ul>
+    <li>Une ville <strong>sans frais</strong> bloque la commande pour cette ville : il n’y a pas de livraison gratuite par défaut.</li>
+    <li>Le délai maximal est celui annoncé au client dans le récapitulatif de commande.</li>
+  </ul>
+
+  <h2>15.5 Les règles qui protègent le client</h2>
+  <table>
+    <thead><tr><th style="width:36%">Situation</th><th>Ce qui se passe</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Le prix change pendant qu’un client commande</strong></td><td>Le paiement est refusé avant tout débit, avec « Les prix ont été mis à jour… » : le client n’est jamais débité d’un autre montant que celui qu’il a vu.</td></tr>
+      <tr><td><strong>La base est illisible</strong></td><td>Aucun paiement n’est demandé et le site affiche « Prix sur demande » : jamais de repli sur d’anciens prix.</td></tr>
+      <tr><td><strong>Prix de variante</strong></td><td>Les prix saisis par taille ou par couleur ne sont pas appliqués : le prix du produit vaut pour toutes ses variantes.</td></tr>
+      <tr><td><strong>Tableaux</strong></td><td>Leur barème (prix au m², châssis, paliers) ne se règle pas ici : il reste fixé par Smart Vision dans la grille des tableaux.</td></tr>
+    </tbody>
+  </table>
+  <div class="intro-box">
+    <b>Valeurs au 7 décembre 2026.</b> T-shirts : 100&nbsp;FCFA, validés. Casquette : 2&nbsp;000&nbsp;FCFA, validé. Mug : provisoire, prix sur demande. Livraison : 100&nbsp;FCFA à Brazzaville et à Pointe-Noire, validés.
   </div>
 </section>
 
@@ -1486,11 +1822,11 @@
   <div class="num">C</div>
   <div class="part-kicker">Partie C</div>
   <h1>Elembo<br><em>Partners.</em></h1>
-  <p class="part-lead">Référencer les ateliers, valider ce qu’ils savent faire, leur confier des travaux à un prix figé, et suivre chaque réponse — côté équipe comme côté atelier.</p>
+  <p class="part-lead">Référencer les ateliers, valider ce qu’ils savent faire, leur confier des travaux payés à un montant calculé et figé par la base, et suivre chaque réponse — côté équipe comme côté atelier.</p>
   <ul class="part-list">
-    <li><b>13</b> Référencer les partenaires</li>
-    <li><b>14</b> Confier un travail à un atelier</li>
-    <li><b>15</b> L’espace partenaires</li>
+    <li><b>16</b> Référencer les partenaires</li>
+    <li><b>17</b> Confier un travail à un atelier</li>
+    <li><b>18</b> L’espace partenaires</li>
   </ul>
   <figure class="part-shot">
     <img src="captures/guide-affectations-liste.png" alt="Liste des affectations aux ateliers partenaires">
@@ -1498,16 +1834,16 @@
   </figure>
 </section>
 
-<!-- ============================ CHAPITRE 13 ============================ -->
+<!-- ============================ CHAPITRE 16 ============================ -->
 <section class="chapter newpage">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 13 · Côté équipe</p>
+    <p class="kicker">Chapitre 16 · Côté équipe</p>
     <h1>Référencer<br>les partenaires.</h1>
     <p class="lead">Un atelier s’inscrit lui-même depuis l’espace partenaires, ou Smart Vision le crée. Dans les deux cas, rien n’est automatique : le dossier, chaque machine, chaque capacité et chaque tarif sont validés par l’équipe avant qu’un travail puisse être confié.</p>
     <p class="meta">Liste · validation · fiche · tarifs · comptes</p>
   </div>
 
-  <h2>13.1 Deux façons d’entrer</h2>
+  <h2>16.1 Deux façons d’entrer</h2>
   <div class="two">
     <div class="card">
       <span class="tag">Depuis le portail</span>
@@ -1521,28 +1857,28 @@
     </div>
   </div>
 
-  <h2>13.2 La liste des partenaires</h2>
+  <h2>16.2 La liste des partenaires</h2>
   <figure class="fig">
     <div class="shot"><img src="captures/guide-partenaires-liste.png" alt="Liste des partenaires dans le back-office"></div>
-    <figcaption><span class="fnum">Figure 23</span> — La liste des partenaires : statut, contact, nombre de machines et de capacités, origine du dossier. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 30</span> — La liste des partenaires : statut, contact, nombre de machines et de capacités, origine du dossier. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
   <p>La recherche et le filtre de statut suffisent à retrouver un atelier. Seuls les partenaires <strong>validés et actifs</strong> peuvent recevoir des travaux : les autres n’apparaissent pas dans les listes d’affectation.</p>
 
-  <h2>13.3 La file « À valider »</h2>
+  <h2>16.3 La file « À valider »</h2>
   <p>Le bouton <strong>À valider</strong> rassemble tout ce qui attend une décision : les dossiers soumis, et les machines, capacités, services et tarifs ajoutés ou modifiés par les ateliers. Une modification technique (dimensions, supports, capacité) remet l’élément à valider.</p>
   <figure class="fig">
     <div class="shot"><img src="captures/guide-partenaires-validation.png" alt="File des éléments à valider"></div>
-    <figcaption><span class="fnum">Figure 24</span> — La file de validation : un dossier soumis, une machine et une capacité à valider, un tarif proposé par l’atelier. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 31</span> — La file de validation : un dossier soumis, une machine et une capacité à valider, un tarif proposé par l’atelier. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
   <div class="callout warn">
     <span class="ct">Un refus se motive toujours</span>
     <p>Refuser un dossier, une machine, une capacité, un service ou un tarif demande un motif. L’atelier le lit dans son espace et le reçoit par e-mail ; il peut corriger et soumettre à nouveau.</p>
   </div>
 
-  <h2>13.4 La fiche partenaire</h2>
+  <h2>16.4 La fiche partenaire</h2>
   <figure class="fig small">
     <div class="shot"><img src="captures/guide-partenaire-fiche.png" alt="Fiche d’un partenaire validé"></div>
-    <figcaption><span class="fnum">Figure 25</span> — La fiche d’un atelier validé : décision, machines et capacités validées, tarif négocié en vigueur. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 32</span> — La fiche d’un atelier validé : décision, machines et capacités validées, tarif négocié en vigueur. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
   <table>
     <thead><tr><th style="width:24%">Carte</th><th>Contenu et actions</th></tr></thead>
@@ -1550,7 +1886,7 @@
       <tr><td><strong>Décision</strong></td><td>Valider, refuser ou demander des compléments ; pour un atelier validé, suspendre ou archiver.</td></tr>
       <tr><td><strong>Machines, capacités, services</strong></td><td>Une décision par élément : valider, ou refuser avec motif.</td></tr>
       <tr><td><strong>Tarifs négociés</strong></td><td>Valider avec une période, demander une modification, refuser, retirer ; saisir un tarif ou un nouveau prix ; historique des versions.</td></tr>
-      <tr><td><strong>Travaux</strong></td><td>Les affectations de l’atelier et leur statut (chapitre 14).</td></tr>
+      <tr><td><strong>Travaux</strong></td><td>Les affectations de l’atelier et leur statut (chapitre 17).</td></tr>
       <tr><td><strong>Informations</strong></td><td>Raison sociale, contacts, adresse, zone desservie, délai habituel — modifiables par l’administrateur.</td></tr>
       <tr><td><strong>Comptes</strong></td><td>Les personnes qui ont accès ; inviter un responsable, désactiver ou réactiver un accès.</td></tr>
       <tr><td><strong>Disponibilité</strong></td><td>La charge déclarée par l’atelier et son délai moyen.</td></tr>
@@ -1558,15 +1894,24 @@
     </tbody>
   </table>
 
-  <h2>13.5 Les tarifs négociés</h2>
+  <h2>16.5 Les tarifs négociés</h2>
   <ul>
     <li><strong>Un prix n’est utilisé qu’une fois validé.</strong> Un tarif proposé par l’atelier, ou saisi par Smart Vision, reste « Proposé » jusqu’à la décision.</li>
     <li><strong>Une nouvelle version ne réécrit jamais l’ancienne</strong> : elle la remplace à sa validation, et l’historique garde chaque version.</li>
-    <li><strong>Les tarifs sont confidentiels</strong> : administrateur et finance au back-office, responsable de l’atelier côté portail.</li>
-    <li><strong>Ils servent au calcul</strong> du coût imprimeur des banderoles et du montant des affectations.</li>
+    <li><strong>Les tarifs sont confidentiels</strong> : administrateur et finance au back-office, responsable de l’atelier côté portail. Les rôles Commercial et Atelier ne reçoivent aucun prix, pas même dans la page du formulaire d’affectation.</li>
+    <li><strong>Ils servent au calcul</strong> du coût imprimeur des banderoles et du montant des affectations, selon leur <strong>mode de calcul</strong> :</li>
   </ul>
+  <table>
+    <thead><tr><th style="width:26%">Mode du tarif</th><th style="width:30%">Quantité de base</th><th>Montant de l’affectation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Au m²</strong></td><td>La surface totale du travail.</td><td>Prix du palier × surface, arrondi à la centaine supérieure.</td></tr>
+      <tr><td><strong>À la pièce</strong></td><td>Le nombre de pièces.</td><td>Prix × pièces, arrondi à la centaine supérieure.</td></tr>
+      <tr><td><strong>Forfait</strong></td><td>1.</td><td>Le prix, jamais multiplié.</td></tr>
+      <tr><td><strong>Au mètre linéaire, par lot, à l’heure</strong></td><td>À saisir par l’administrateur, avec un motif.</td><td>Prix × quantité (lots arrondis au supérieur), arrondi à la centaine supérieure.</td></tr>
+    </tbody>
+  </table>
 
-  <h2>13.6 Qui peut faire quoi</h2>
+  <h2>16.6 Qui peut faire quoi</h2>
   <table>
     <thead><tr><th style="width:38%">Action</th><th>Rôles</th></tr></thead>
     <tbody>
@@ -1577,20 +1922,20 @@
   </table>
   <div class="callout">
     <span class="ct">L’entretien automatique</span>
-    <p>Un dossier « à compléter », jamais soumis et inactif depuis plus de 90 jours est archivé chaque jour : ses fichiers sont supprimés et ses accès désactivés. La fiche et le compte restent conservés pour l’historique.</p>
+    <p>Un dossier « à compléter », jamais soumis et inactif depuis plus de 90 jours est archivé chaque jour : ses fichiers sont supprimés et ses accès désactivés. La fiche et le compte restent conservés pour l’historique. Toute activité compte : une modification de la fiche, des machines, capacités, services, tarifs, fichiers ou disponibilités, une invitation, ou la connexion d’un membre de l’atelier. Le dossier est revérifié juste avant l’archivage.</p>
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 14 ============================ -->
+<!-- ============================ CHAPITRE 17 ============================ -->
 <section class="chapter newpage">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 14 · Côté équipe</p>
+    <p class="kicker">Chapitre 17 · Côté équipe</p>
     <h1>Confier un travail<br>à un atelier.</h1>
-    <p class="lead">Une affectation propose une tâche de production ou une banderole à un atelier validé. L’atelier accepte ou refuse depuis son espace ; le montant est figé dès la proposition, et chaque étape est tracée.</p>
-    <p class="meta">Proposer · suivre · relancer · annuler · clôturer</p>
+    <p class="lead">Une affectation propose une tâche de production ou une banderole d’une commande payée à un atelier validé. L’atelier accepte ou refuse depuis son espace ; le travail, la quantité et le montant sont établis par la base et figés dès la proposition, et chaque étape est tracée.</p>
+    <p class="meta">Paiement · proposer · suivre · relancer · annuler · clôturer</p>
   </div>
 
-  <h2>14.1 Le cycle d’une affectation</h2>
+  <h2>17.1 Le cycle d’une affectation</h2>
   <div class="flow">
     <span class="node hot">En attente de réponse</span><span class="arrow">→</span>
     <span class="node">Acceptée</span><span class="arrow">→</span>
@@ -1604,37 +1949,42 @@
       <tr><td><span class="badge b-blue">Terminée</span></td><td>L’atelier a signalé la fin. Le staff contrôle, puis clôture la tâche.</td></tr>
       <tr><td><span class="badge b-orange">Refusée</span></td><td>L’atelier a refusé, avec un motif obligatoire. Le travail est à réaffecter.</td></tr>
       <tr><td><span class="badge b-red">Expirée</span></td><td>Aucune réponse à la date limite : l’expiration est posée automatiquement chaque jour.</td></tr>
-      <tr><td><span class="badge b-grey">Annulée</span></td><td>Smart Vision a retiré la proposition ou le travail accepté, avec un motif.</td></tr>
+      <tr><td><span class="badge b-grey">Annulée</span></td><td>Smart Vision a retiré la proposition ou le travail accepté, avec un motif — ou la commande, ou la tâche, a été annulée (chapitre 11).</td></tr>
     </tbody>
   </table>
 
-  <h2>14.2 Proposer un travail</h2>
-  <p>Chaque étape d’un dossier de production porte un formulaire <strong>Proposer à un atelier</strong> ; une banderole le porte au bloc 6 de sa fiche. Le formulaire disparaît tant qu’une proposition est en cours ou acceptée.</p>
+  <h2>17.2 Proposer un travail</h2>
+  <p>Chaque étape d’un dossier de production porte un formulaire <strong>Proposer à un atelier</strong> ; une banderole le porte au bloc 6 de sa fiche — c’est là, et seulement là, que se propose l’impression d’une banderole. Le formulaire disparaît tant qu’une proposition est en cours ou acceptée.</p>
   <div class="two">
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/guide-affectation-dossier.png" alt="Carte Fabrication d’un dossier de production avec ses affectations"></div>
-      <figcaption><span class="fnum">Figure 26</span> — Trois étapes, trois situations : une proposition en attente, un refus motivé suivi du formulaire pour réaffecter, un travail accepté. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+      <figcaption><span class="fnum">Figure 33</span> — Trois étapes, trois situations : une proposition en attente, un refus motivé suivi du formulaire pour réaffecter, un travail accepté. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
     </figure>
     <div class="steps" style="margin-top:0;">
       <div class="step"><b>Choisir l’atelier</b><p>Seuls les ateliers validés et actifs sont proposés.</p></div>
-      <div class="step"><b>Choisir le tarif</b><p>Avec un tarif validé, le montant se calcule seul : 6&nbsp;m² × 2&nbsp;000 = 12&nbsp;000&nbsp;FCFA. Sinon, « Montant manuel » : source (négocié, ancien prix, provisoire) et motif obligatoires.</p></div>
+      <div class="step"><b>Choisir le tarif</b><p>Le travail et sa quantité de base (surface, pièces) sont lus dans la commande, pas saisis. Avec un tarif validé, la base calcule le montant selon le mode du tarif : 6&nbsp;m² × 2&nbsp;000 = 12&nbsp;000&nbsp;FCFA. Sinon, « Montant manuel » : source et motif obligatoires.</p></div>
       <div class="step"><b>Fixer les délais</b><p>Priorité, fin prévue et « Réponse attendue avant » (72&nbsp;h si vide).</p></div>
       <div class="step"><b>Donner les consignes</b><p>Des instructions claires, et seulement les fichiers cochés à partager.</p></div>
       <div class="step"><b>Proposer</b><p>L’atelier est prévenu par e-mail et voit le travail dans son espace.</p></div>
     </div>
   </div>
   <div class="callout warn">
-    <span class="ct">Le montant manuel est réservé</span>
-    <p>Saisir un montant sans tarif validé demande la permission « coûts » (administrateur, finance). Les rôles Commercial et Atelier peuvent proposer, mais seulement avec un tarif validé — et le serveur refuse tout montant forcé.</p>
+    <span class="ct">Montant et quantité réservés</span>
+    <p>Saisir un montant sans tarif validé, modifier la quantité de base ou appliquer un tarif au mètre linéaire, par lot ou à l’heure demande la permission « coûts » et un motif : en pratique, l’administrateur. Les rôles Commercial et Atelier proposent avec un tarif validé, sans voir ni prix ni montant — le serveur refuse toute valeur forcée.</p>
   </div>
 
-  <h2>14.3 Suivre les réponses</h2>
+  <div class="callout danger">
+    <span class="ct">Commande payée d’abord</span>
+    <p>Un travail ne se confie à un atelier que si sa commande est <strong>payée</strong> (de « Payée » à « Livrée »). Pour une commande non payée, le formulaire explique la règle et bloque l’envoi. Seul l’administrateur peut passer outre, en saisissant un <strong>motif de dérogation</strong> obligatoire, conservé avec l’affectation et inscrit au journal d’audit.</p>
+  </div>
+
+  <h2>17.3 Suivre les réponses</h2>
   <p>Sous chaque étape, une ligne résume la dernière affectation : en attente (avec la date limite), acceptée, terminée, refusée, expirée ou annulée. Un refus, une expiration ou une fin signalée s’affichent sur fond orange, avec le motif le cas échéant. Après un refus, une expiration ou une annulation, le formulaire réapparaît pour réaffecter ; après une fin signalée, il est replié derrière « Proposer à nouveau à un atelier ».</p>
 
-  <h2>14.4 La liste des affectations</h2>
+  <h2>17.4 La liste des affectations</h2>
   <figure class="fig">
     <div class="shot"><img src="captures/guide-affectations-liste.png" alt="Liste des affectations avec statuts, échéances et actions"></div>
-    <figcaption><span class="fnum">Figure 27</span> — La rubrique Affectations : statut et motif, échéance (réponse attendue ou fin prévue), montant et source, actions. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
+    <figcaption><span class="fnum">Figure 34</span> — La rubrique Affectations : statut et motif, échéance (réponse attendue ou fin prévue), montant et source, actions. <span class="src">Capture du 24/11/2026, données de démonstration.</span></figcaption>
   </figure>
   <table>
     <thead><tr><th style="width:24%">Élément</th><th>Usage</th></tr></thead>
@@ -1647,43 +1997,45 @@
     </tbody>
   </table>
 
-  <h2>14.5 Clôturer un travail</h2>
-  <p>Quand l’atelier signale la fin, l’affectation passe « Terminée », mais <strong>la tâche ne change pas</strong> : c’est au staff de contrôler le travail, puis de passer l’étape à « Terminé » (bouton <strong>Modifier</strong> du dossier de production) ou, pour une banderole, de faire avancer la commande. La ligne de suivi l’indique : « fin signalée — contrôlez le travail puis passez la tâche à Terminé ».</p>
+  <h2>17.5 Clôturer un travail</h2>
+  <p>Quand l’atelier signale la fin, l’affectation passe « Terminée », mais <strong>la tâche ne change pas</strong> : c’est au staff de contrôler le travail, puis de passer l’étape à « Terminé » (bouton <strong>Modifier</strong> du dossier de production) ou, pour une banderole, de faire avancer la commande. Une étape dont la proposition attend encore la réponse de l’atelier ne peut pas passer « Terminé ». La ligne de suivi l’indique : « fin signalée — contrôlez le travail puis passez la tâche à Terminé ».</p>
 
-  <h2>14.6 Les notifications</h2>
+  <h2>17.6 Les notifications</h2>
   <table>
     <thead><tr><th style="width:34%">Événement</th><th style="width:30%">Destinataire</th><th>Canal</th></tr></thead>
     <tbody>
       <tr><td>Proposition, relance, rappel la veille</td><td>Responsable et opérateurs Production de l’atelier</td><td>E-mail</td></tr>
-      <tr><td>Annulation, expiration</td><td>L’atelier</td><td>E-mail</td></tr>
+      <tr><td>Annulation (par le staff, ou par l’annulation de la commande ou de la tâche), expiration</td><td>L’atelier</td><td>E-mail</td></tr>
       <tr><td>Acceptation, refus, fin signalée</td><td>Smart Vision</td><td>E-mail et/ou Telegram</td></tr>
     </tbody>
   </table>
   <p>Les e-mails partent de <code>notifications@smartvision.cg</code>. Une notification en échec ne bloque jamais l’action : elle est retentée chaque jour.</p>
 
-  <h2>14.7 Les règles à retenir</h2>
+  <h2>17.7 Les règles à retenir</h2>
   <table>
     <thead><tr><th style="width:36%">Règle</th><th>Conséquence</th></tr></thead>
     <tbody>
-      <tr><td><strong>Le montant est figé</strong></td><td>Il est calculé à la proposition, avec le nom et la version du tarif ; une nouvelle version du tarif ne le réécrit pas.</td></tr>
-      <tr><td><strong>Une seule affectation active</strong></td><td>Un travail ne peut pas être proposé à deux ateliers à la fois : annulez avant de réaffecter.</td></tr>
+      <tr><td><strong>Le montant est calculé et figé par la base</strong></td><td>Il est calculé à la proposition selon le mode du tarif, avec le nom, la version et le prix unitaire appliqué (palier compris) ; une nouvelle version du tarif ne le réécrit pas.</td></tr>
+      <tr><td><strong>Commande payée</strong></td><td>Sauf dérogation motivée de l’administrateur.</td></tr>
+      <tr><td><strong>Une seule affectation active</strong></td><td>Un travail ne peut pas être proposé à deux ateliers à la fois : annulez avant de réaffecter. Une banderole ne s’affecte que depuis sa fiche, jamais en plus par sa tâche d’impression.</td></tr>
+      <tr><td><strong>Annulation en cascade</strong></td><td>Annuler une commande (ou la passer en remboursement) ou une tâche annule le travail confié, et prévient l’atelier.</td></tr>
       <tr><td><strong>Atelier validé uniquement</strong></td><td>Un atelier en attente, suspendu ou inactif ne peut rien recevoir.</td></tr>
-      <tr><td><strong>Cloisonnement</strong></td><td>Un atelier ne voit jamais les travaux, les fichiers ou les montants d’un autre.</td></tr>
+      <tr><td><strong>Cloisonnement</strong></td><td>Un atelier ne voit jamais les travaux, les fichiers ou les montants d’un autre ; dans un atelier, seul le responsable voit les montants et les prix.</td></tr>
       <tr><td><strong>Fichiers sous contrôle</strong></td><td>Liens valables 60&nbsp;secondes ; chaque téléchargement par l’atelier est journalisé.</td></tr>
     </tbody>
   </table>
 </section>
 
-<!-- ============================ CHAPITRE 15 ============================ -->
+<!-- ============================ CHAPITRE 18 ============================ -->
 <section class="chapter newpage">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 15 · Côté atelier</p>
+    <p class="kicker">Chapitre 18 · Côté atelier</p>
     <h1>L’espace<br>partenaires.</h1>
     <p class="lead">L’espace partenaires est le site des ateliers, pensé pour le téléphone. L’atelier y déclare ce qu’il sait faire, puis y reçoit, accepte et suit les travaux confiés par Smart Vision. Ce chapitre peut être partagé tel quel avec un atelier.</p>
     <p class="meta">Inscription · dossier · rôles · travaux</p>
   </div>
 
-  <h2>15.1 S’inscrire et compléter son dossier</h2>
+  <h2>18.1 S’inscrire et compléter son dossier</h2>
   <div class="steps">
     <div class="step"><b>Ouvrir <code>/partenaire/inscription</code></b><p>Nom de l’entreprise, téléphone, e-mail et mot de passe (10 caractères au moins).</p></div>
     <div class="step"><b>Confirmer l’adresse</b><p>Un e-mail « Confirmez votre adresse — Espace partenaires Elembo » arrive de <code>notifications@smartvision.cg</code>. Le lien ouvre le dossier.</p></div>
@@ -1693,16 +2045,16 @@
   <div class="mobile-grid">
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/guide-portail-inscription.png" alt="Formulaire d’inscription d’un atelier"></div>
-      <figcaption><span class="fnum">Figure 28</span> — L’inscription : entreprise, téléphone, e-mail et mot de passe, puis un e-mail de confirmation.</figcaption>
+      <figcaption><span class="fnum">Figure 35</span> — L’inscription : entreprise, téléphone, e-mail et mot de passe, puis un e-mail de confirmation.</figcaption>
     </figure>
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/guide-portail-dossier.png" alt="Page Mon dossier d’un atelier validé"></div>
-      <figcaption><span class="fnum">Figure 29</span> — « Mon dossier » : l’alerte des travaux en attente, l’état du dossier et les rubriques.</figcaption>
+      <figcaption><span class="fnum">Figure 36</span> — « Mon dossier » : l’alerte des travaux en attente, l’état du dossier et les rubriques.</figcaption>
     </figure>
   </div>
   <p>Les rubriques du dossier : <strong>Mes travaux</strong>, <strong>Mon entreprise</strong>, <strong>Mes machines</strong>, <strong>Mes capacités</strong>, <strong>Mes services</strong>, <strong>Mes tarifs</strong>, <strong>Mes disponibilités</strong> et <strong>Mes utilisateurs</strong>. En cas d’oubli, « Mot de passe oublié ? » sur la page de connexion envoie un lien de réinitialisation.</p>
 
-  <h2>15.2 Les rôles dans l’atelier</h2>
+  <h2>18.2 Les rôles dans l’atelier</h2>
   <table>
     <thead><tr><th style="width:46%">Droit</th><th>Responsable</th><th>Production</th><th>Lecture</th></tr></thead>
     <tbody>
@@ -1718,21 +2070,21 @@
   </table>
   <p>Le responsable invite ses opérateurs depuis <strong>Mes utilisateurs</strong> : le lien vaut 7 jours et ne sert qu’une fois. Une entreprise garde toujours au moins un responsable actif.</p>
 
-  <h2>15.3 Recevoir et traiter un travail</h2>
+  <h2>18.3 Recevoir et traiter un travail</h2>
   <div class="mobile-grid">
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/guide-portail-travaux.png" alt="Liste des travaux d’un atelier"></div>
-      <figcaption><span class="fnum">Figure 30</span> — « Mes travaux » : à confirmer, en cours, historique.</figcaption>
+      <figcaption><span class="fnum">Figure 37</span> — « Mes travaux » : à confirmer, en cours, historique.</figcaption>
     </figure>
     <figure class="fig" style="margin-top:0;">
       <div class="shot"><img src="captures/guide-portail-travail.png" alt="Fiche d’un travail proposé à l’atelier"></div>
-      <figcaption><span class="fnum">Figure 31</span> — La fiche d’un travail : commande, surface, échéances, instructions et montant convenu.</figcaption>
+      <figcaption><span class="fnum">Figure 38</span> — La fiche d’un travail : commande, surface, échéances, instructions et montant convenu.</figcaption>
     </figure>
   </div>
   <div class="two">
     <figure class="fig" style="margin-top:0;">
       <div class="shot" style="max-width:72%;"><img src="captures/guide-portail-travail-reponse.png" alt="Accepter ou refuser un travail, fichiers partagés"></div>
-      <figcaption><span class="fnum">Figure 32</span> — Répondre, télécharger les fichiers partagés, suivre l’historique.</figcaption>
+      <figcaption><span class="fnum">Figure 39</span> — Répondre, télécharger les fichiers partagés, suivre l’historique.</figcaption>
     </figure>
     <div class="steps" style="margin-top:0;">
       <div class="step"><b>Être prévenu</b><p>Un e-mail, et l’alerte « 1 travail attend votre réponse » sur « Mon dossier ».</p></div>
@@ -1748,7 +2100,7 @@
       <li>Répondez avant la date limite : sans réponse, la proposition expire et le travail part ailleurs.</li>
       <li>Le montant ne change plus après la proposition ; un désaccord se règle avant d’accepter.</li>
       <li>Tenez « Mes disponibilités » à jour : Smart Vision s’en sert pour choisir l’atelier.</li>
-      <li>Une annulation par Smart Vision s’affiche sur la fiche avec son motif.</li>
+      <li>Une annulation — par Smart Vision, ou parce que la commande a été annulée ou remboursée — s’affiche sur la fiche avec son motif, et arrive par e-mail.</li>
     </ul>
   </div>
 </section>
@@ -1760,9 +2112,9 @@
   <h1>Annexes &amp;<br><em>aide-mémoire.</em></h1>
   <p class="part-lead">Les statuts, les questions qui reviennent, les checklists et les fichiers de production. De quoi travailler sans rouvrir tout le guide.</p>
   <ul class="part-list">
-    <li><b>16</b> Le cycle et les statuts</li>
-    <li><b>17</b> Dépannage &amp; questions fréquentes</li>
-    <li><b>18</b> Checklists &amp; fichiers</li>
+    <li><b>19</b> Le cycle et les statuts</li>
+    <li><b>20</b> Dépannage &amp; questions fréquentes</li>
+    <li><b>21</b> Checklists &amp; fichiers</li>
   </ul>
   <figure class="part-shot">
     <img src="captures/studio-desktop-cinq-zones.png" alt="T-shirt personnalisé sur ses cinq zones">
@@ -1770,16 +2122,16 @@
   </figure>
 </section>
 
-<!-- ============================ CHAPITRE 16 ============================ -->
+<!-- ============================ CHAPITRE 19 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 16 · Annexe</p>
+    <p class="kicker">Chapitre 19 · Annexe</p>
     <h1>Le cycle<br>et les statuts.</h1>
     <p class="lead">Une commande avance dans un ordre précis. Le paiement et la fabrication sont deux étapes distinctes : c’est la règle qui structure tout le back-office.</p>
-    <p class="meta">Cycle commercial · paiement · production · devis · partenaires · affectations</p>
+    <p class="meta">Cycle commercial · paiement · production · devis · visuel · prix · partenaires · affectations</p>
   </div>
 
-  <h2>16.1 Le cycle de la commande</h2>
+  <h2>19.1 Le cycle de la commande</h2>
   <div class="flow">
     <span class="node">Brouillon</span><span class="arrow">→</span>
     <span class="node">À valider</span><span class="arrow">→</span>
@@ -1812,7 +2164,7 @@
     </tbody>
   </table>
 
-  <h2>16.2 Les sous-statuts</h2>
+  <h2>19.2 Les sous-statuts</h2>
   <div class="three">
     <div class="card">
       <h3>Paiement</h3>
@@ -1838,9 +2190,17 @@
       <h3>Affectation</h3>
       <p><span class="badge b-amber">En attente de réponse</span> <span class="badge b-green">Acceptée</span> <span class="badge b-blue">Terminée</span> <span class="badge b-orange">Refusée</span> <span class="badge b-red">Expirée</span> <span class="badge b-grey">Annulée</span></p>
     </div>
+    <div class="card">
+      <h3>Visuel du Banner Studio</h3>
+      <p><span class="badge b-blue">Rendu en cours</span> <span class="badge b-green">Prêt pour l’impression</span> <span class="badge b-amber">À revoir</span> <span class="badge b-red">Échec du rendu</span> <span class="badge b-grey">Remplacé</span> · côté client : prêt, en vérification, en préparation</p>
+    </div>
+    <div class="card">
+      <h3>Prix, frais, profil</h3>
+      <p>prix : <span class="badge b-grey">Test</span> <span class="badge b-amber">Provisoire</span> <span class="badge b-green">Validé</span> · profil d’impression : <span class="badge b-amber">À valider</span> <span class="badge b-green">Validé</span> <span class="badge b-grey">Archivé</span></p>
+    </div>
   </div>
 
-  <h2>16.3 Les invariants</h2>
+  <h2>19.3 Les invariants</h2>
   <ul>
     <li><strong>Une référence unique</strong> <code>ELB-AAAAMMJJ-XXXXXXXX</code>, générée côté serveur.</li>
     <li><strong>Un contact figé</strong> au moment de la commande : une modification ultérieure de la fiche client ne réécrit pas l’historique.</li>
@@ -1849,36 +2209,46 @@
     <li><strong>Production après paiement</strong> : le trigger de paiement crée une tâche d’initialisation, mais ne lance jamais la production.</li>
     <li><strong>Transitions vérifiées</strong> par la base ; une transition invalide ne modifie ni les dates ni l’historique.</li>
     <li><strong>Un atelier validé et actif</strong> est le seul à pouvoir recevoir un travail, et une seule affectation peut être active par travail.</li>
-    <li><strong>Un montant d’affectation figé</strong> : il garde le tarif et la version utilisés ; une affectation ne se modifie pas, elle s’annule puis se repropose.</li>
-    <li><strong>Un prix de banderole confirmé</strong> par Smart Vision avant toute commande : l’estimation en ligne n’engage pas.</li>
+    <li><strong>Un montant d’affectation calculé et figé par la base</strong> : il garde le tarif, la version et le prix unitaire appliqués ; une affectation ne se modifie pas, elle s’annule puis se repropose.</li>
+    <li><strong>Une affectation sur commande payée</strong>, sauf dérogation motivée de l’administrateur ; l’annulation de la commande ou de la tâche annule le travail confié.</li>
+    <li><strong>Un prix encaissé égal au prix affiché</strong> : le paiement relit les prix du tableau de bord et refuse, avant tout débit, un montant qui a changé.</li>
+    <li><strong>Un prix de banderole confirmé</strong> par Smart Vision avant toute commande : l’estimation en ligne, y compris dans le Banner Studio, n’engage pas.</li>
+    <li><strong>Un PDF de banderole recontrôlé par le serveur</strong> : il ne fait jamais confiance aux contraintes envoyées par le navigateur, et chaque version est conservée.</li>
   </ul>
 </section>
 
-<!-- ============================ CHAPITRE 17 ============================ -->
+<!-- ============================ CHAPITRE 20 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 17 · Annexe</p>
+    <p class="kicker">Chapitre 20 · Annexe</p>
     <h1>Dépannage &amp;<br>questions fréquentes.</h1>
     <p class="lead">Les blocages les plus courants, côté studio, côté back-office et côté atelier, et la première chose à vérifier.</p>
-    <p class="meta">Studio · paiement · back-office · banderoles · partenaires</p>
+    <p class="meta">Studio · Banner Studio · paiement · prix · back-office · banderoles · partenaires</p>
   </div>
 
   <div class="qa">
     <div><p class="q">Le modèle 3D ne s’affiche pas.</p><p class="a">Vérifiez que WebGL est disponible (Chrome ou Safari à jour), désactivez les bloqueurs, rechargez. Si le problème persiste, le studio reste utilisable en mode dégradé pour le reste de la page.</p></div>
     <div><p class="q">Mon image est refusée.</p><p class="a">Le fichier doit être PNG ou JPG, faire moins de 10&nbsp;Mo et mesurer au moins 500&nbsp;px de côté. Le message affiché donne le motif exact.</p></div>
     <div><p class="q">Je ne retrouve pas ma création.</p><p class="a">Elle est liée à l’appareil et au navigateur. Vérifiez que vous êtes sur le même appareil, en navigation normale, et ouvrez « Mes créations » ou <code>/panier</code>.</p></div>
-    <div><p class="q">Le bouton « Payer » est grisé.</p><p class="a">Vérifiez qu’un visuel est posé, que le numéro MTN est valide, qu’aucune zone « à valider » n’est utilisée et que le prix du produit est validé.</p></div>
+    <div><p class="q">Le bouton « Payer » est grisé.</p><p class="a">Vérifiez qu’un visuel est posé, que le numéro MTN est valide, qu’aucune zone ou aucun procédé « à valider » n’est utilisé et que le prix du produit est validé (chapitre 15).</p></div>
     <div><p class="q">Le paiement n’a pas été confirmé.</p><p class="a">La demande MTN expire au bout de 5 minutes. Vérifiez le SMS, le solde et le code. Vous pouvez relancer ; en cas d’échec répété, contactez l’atelier avec la référence.</p></div>
     <div><p class="q">J’ai payé mais l’atelier n’a rien reçu.</p><p class="a">Les fichiers sont générés après confirmation du paiement. Si l’envoi a échoué, l’écran le signale et invite à transmettre les fichiers par WhatsApp avec la référence.</p></div>
-    <div><p class="q">Le mug affiche « à confirmer ».</p><p class="a">C’est normal : la vente en ligne du mug n’est pas encore ouverte. Le studio permet de composer et d’exporter, puis de demander un devis ou de commander sur WhatsApp.</p></div>
+    <div><p class="q">Le mug affiche « à confirmer ».</p><p class="a">Son prix est encore « Provisoire » dans le tableau de bord. Le studio permet de composer et d’exporter, puis de demander un devis ou de commander sur WhatsApp. Le paiement s’ouvrira dès que le prix sera validé.</p></div>
     <div><p class="q">Le back-office refuse mon accès.</p><p class="a">Votre compte doit avoir un rôle attribué par un administrateur. Un compte sans rôle ne peut pas entrer, même avec un mot de passe correct.</p></div>
     <div><p class="q">Le tableau de bord est indisponible.</p><p class="a">La base ne répond pas ou une migration n’est pas appliquée. Prévenez l’administrateur ; les autres pages peuvent rester accessibles.</p></div>
     <div><p class="q">Je ne peux pas changer le statut.</p><p class="a">La transition n’est peut-être pas autorisée pour ce statut ou pour votre rôle. La base refuse toute transition hors du cycle prévu.</p></div>
-    <div><p class="q">La livraison est bloquée.</p><p class="a">La ville n’a peut-être pas de tarif défini. Le système refuse d’inventer un montant : faites fixer le tarif dans la grille.</p></div>
-    <div><p class="q">Un fichier de production manque.</p><p class="a">Vérifiez que la zone a bien un visuel et que le paiement est confirmé. Les fichiers sont nommés par zone : <code>front.png</code>, <code>back.png</code>, <code>left-sleeve.png</code>, <code>right-sleeve.png</code>, <code>collar.png</code>, <code>wrap.png</code>.</p></div>
+    <div><p class="q">La livraison est bloquée.</p><p class="a">La ville n’a peut-être pas de frais définis. Le système refuse d’inventer un montant : faites-les fixer dans <strong>Produits → Frais de livraison</strong>.</p></div>
+    <div><p class="q">Un fichier de production manque.</p><p class="a">Vérifiez que la zone a bien un visuel et que le paiement est confirmé. Les fichiers sont nommés par zone : <code>front.png</code>, <code>back.png</code>, <code>left-sleeve.png</code>, <code>right-sleeve.png</code>, <code>collar.png</code>, <code>wrap.png</code>, et pour la casquette <code>cap-front.png</code> à <code>visor.png</code>.</p></div>
+    <div><p class="q">« Finaliser ma demande » refuse de continuer.</p><p class="a">Une alerte critique reste dans l’onglet Contrôles : texte hors du format, photo d’exemple non remplacée, image introuvable sur l’appareil, caractère absent de la police. Corrigez-la ; les avertissements, eux, se lèvent en cochant la case.</p></div>
+    <div><p class="q">« Modifier mon visuel » n’apparaît pas.</p><p class="a">Le projet vit dans le navigateur où il a été créé : ouvrez le suivi sur le même appareil. La modification n’est possible que tant que le devis est Nouveau ou En analyse.</p></div>
+    <div><p class="q">« Les prix ont été mis à jour » au paiement.</p><p class="a">Un prix a changé dans le tableau de bord depuis l’affichage. Rien n’a été débité : le client vérifie le nouveau montant et relance le paiement.</p></div>
+    <div><p class="q">Le visuel d’une banderole est « À revoir ».</p><p class="a">Il ne passe plus avec le profil appliqué (laize, longueur, police…). Lisez les points signalés, corrigez le profil ou demandez un nouveau visuel au client, puis « Régénérer le visuel ».</p></div>
     <div><p class="q">La banderole affiche « Sur devis ».</p><p class="a">Aucune ligne validée de la grille ne couvre la demande (urgence, création, format plus large que la laize, support « autre »). Chiffrez-la à la main au bloc 2 de la fiche.</p></div>
     <div><p class="q">Un atelier n’apparaît pas dans « Proposer à un atelier ».</p><p class="a">Seuls les ateliers validés et actifs sont proposés. Vérifiez son statut dans Partenaires : en attente, suspendu ou archivé, il ne peut rien recevoir.</p></div>
-    <div><p class="q">Le montant ne se calcule pas.</p><p class="a">L’atelier n’a aucun tarif validé en vigueur. Faites valider un tarif dans sa fiche, ou saisissez un montant manuel avec un rôle administrateur ou finance.</p></div>
+    <div><p class="q">Le montant ne se calcule pas.</p><p class="a">L’atelier n’a aucun tarif validé en vigueur, ou son tarif est au mètre linéaire, par lot ou à l’heure. Faites valider un tarif dans sa fiche, ou laissez l’administrateur saisir la quantité ou le montant, avec un motif.</p></div>
+    <div><p class="q">« Commande non payée » au moment d’affecter.</p><p class="a">C’est la règle : un travail ne se confie qu’après paiement. En cas d’urgence justifiée, seul l’administrateur peut déroger, avec un motif.</p></div>
+    <div><p class="q">Pas de formulaire sur la tâche « Impression grand format ».</p><p class="a">C’est une commande issue d’une banderole : l’impression se propose depuis la fiche de la banderole (bloc 6), vers laquelle le dossier renvoie.</p></div>
+    <div><p class="q">Je ne vois ni prix ni montant dans le formulaire d’affectation.</p><p class="a">C’est voulu pour les rôles Commercial et Atelier : les tarifs négociés sont réservés à l’administration et à la finance. La base calcule le montant à votre place.</p></div>
     <div><p class="q">Je ne retrouve pas la raison d’un refus.</p><p class="a">Le motif s’affiche sous l’étape du dossier de production, dans la liste Affectations et dans l’onglet Travaux de la fiche partenaire.</p></div>
     <div><p class="q">L’atelier dit ne pas avoir reçu la proposition.</p><p class="a">Il la voit dans « Mes travaux » et par l’alerte de « Mon dossier », même sans e-mail. Faites vérifier ses spams, puis utilisez « Relancer ».</p></div>
     <div><p class="q">Un opérateur ne voit pas le montant.</p><p class="a">C’est voulu : seuls les responsables d’atelier voient les montants et peuvent accepter ou refuser. Les opérateurs Production signalent la fin des travaux.</p></div>
@@ -1891,16 +2261,16 @@
   </div>
 </section>
 
-<!-- ============================ CHAPITRE 18 ============================ -->
+<!-- ============================ CHAPITRE 21 ============================ -->
 <section class="chapter">
   <div class="chapter-head">
-    <p class="kicker">Chapitre 18 · Annexe</p>
+    <p class="kicker">Chapitre 21 · Annexe</p>
     <h1>Checklists<br>&amp; fichiers.</h1>
-    <p class="lead">Des listes courtes pour ne rien oublier : avant de composer, avant de payer, après la commande, avant de valider un atelier et avant de lui confier un travail.</p>
-    <p class="meta">Préparation · validation · production · ateliers</p>
+    <p class="lead">Des listes courtes pour ne rien oublier : avant de composer, avant de payer, après la commande, avant d’envoyer ou de lancer une banderole du Studio, avant de changer un prix, de valider un atelier ou de lui confier un travail.</p>
+    <p class="meta">Préparation · validation · production · banderoles · prix · ateliers</p>
   </div>
 
-  <h2>18.1 Avant de composer</h2>
+  <h2>21.1 Avant de composer</h2>
   <ul class="checklist">
     <li>Le brief est clair : texte exact, couleurs, tailles, quantités, ville et date.</li>
     <li>Le logo est en PNG transparent, ou la photo est en haute résolution.</li>
@@ -1909,18 +2279,19 @@
     <li>La zone choisie est bien celle qui sera imprimée.</li>
   </ul>
 
-  <h2>18.2 Avant de payer</h2>
+  <h2>21.2 Avant de payer</h2>
   <ul class="checklist">
     <li>Chaque zone personnalisée a été vérifiée dans l’aperçu de commande.</li>
     <li>Les textes sont relus, sans faute ni caractère manquant.</li>
     <li>Aucun élément important ne sort de la zone orange.</li>
     <li>Les tailles et les quantités correspondent à la commande.</li>
     <li>La ville, les frais et le délai sont corrects.</li>
-    <li>Aucune zone « à valider » n’est utilisée, ou le client est informé du devis.</li>
+    <li>Le procédé convient au visuel (flex : aplats ; broderie : peu de détails ; DTF : photos et dégradés).</li>
+    <li>Aucune zone ou aucun procédé « à valider » n’est utilisé, ou le client est informé du devis.</li>
     <li>Le numéro MTN est au bon format et appartient au client.</li>
   </ul>
 
-  <h2>18.3 Après la commande</h2>
+  <h2>21.3 Après la commande</h2>
   <ul class="checklist">
     <li>La référence <code>ELB-…</code> est notée et communiquée au client.</li>
     <li>Le paiement est confirmé et la commande est « Payée ».</li>
@@ -1929,7 +2300,33 @@
     <li>Le contrôle qualité, la livraison et la clôture sont tracés.</li>
   </ul>
 
-  <h2>18.4 Avant de valider un atelier</h2>
+  <h2>21.4 Avant d’envoyer un visuel du Banner Studio</h2>
+  <ul class="checklist">
+    <li>Chaque texte et chaque photo d’exemple du modèle est remplacé.</li>
+    <li>Les textes importants sont dans la zone de sécurité, hors ourlets et œillets.</li>
+    <li>Le support, le format et la finition sont les bons : ils seront verrouillés dans la demande.</li>
+    <li>Les photos sont en pleine définition pour la distance de lecture choisie.</li>
+    <li>L’onglet Contrôles est relu, et l’Aperçu vérifié sans les repères.</li>
+  </ul>
+
+  <h2>21.5 Avant de lancer une banderole du Studio</h2>
+  <ul class="checklist">
+    <li>Le visuel est « Prêt pour l’impression » et le PDF a été ouvert et relu.</li>
+    <li>Le profil appliqué est celui de l’imprimeur retenu, sinon le visuel est régénéré.</li>
+    <li>Les points signalés acceptés par le client sont compris et sans risque.</li>
+    <li>La commande est payée avant de proposer l’impression à l’atelier.</li>
+    <li>Après conversion, le visuel est bien recopié dans la commande.</li>
+  </ul>
+
+  <h2>21.6 Avant de changer un prix</h2>
+  <ul class="checklist">
+    <li>Le nouveau prix est arbitré, et le coût de revient est à jour pour la marge.</li>
+    <li>Le statut est le bon : « Validé » ouvre le paiement, « Provisoire » le ferme.</li>
+    <li>Le produit est actif et disponible s’il doit être vendu en ligne.</li>
+    <li>Après l’enregistrement, la fiche boutique et le studio affichent le nouveau prix.</li>
+  </ul>
+
+  <h2>21.7 Avant de valider un atelier</h2>
   <ul class="checklist">
     <li>Le nom, le téléphone et la ville correspondent à l’atelier rencontré.</li>
     <li>Chaque machine déclarée existe et fonctionne ; la laize et les dimensions sont plausibles.</li>
@@ -1938,27 +2335,31 @@
     <li>Un responsable a bien un accès actif au portail.</li>
   </ul>
 
-  <h2>18.5 Avant de confier un travail</h2>
+  <h2>21.8 Avant de confier un travail</h2>
   <ul class="checklist">
+    <li>La commande est payée (sinon, dérogation motivée de l’administrateur).</li>
     <li>L’atelier est validé et sa disponibilité est compatible avec l’échéance.</li>
-    <li>Le tarif validé est utilisé ; sinon, le montant manuel est motivé.</li>
+    <li>Le tarif validé est utilisé et son mode de calcul convient au travail ; sinon, le montant manuel est motivé.</li>
     <li>La fin prévue et la date limite de réponse sont réalistes.</li>
     <li>Les instructions sont claires et les bons fichiers sont cochés.</li>
     <li>À la fin signalée, le travail est contrôlé avant de clôturer la tâche.</li>
   </ul>
 
-  <h2>18.6 Les fichiers de production</h2>
+  <h2>21.9 Les fichiers de production</h2>
   <table>
     <thead><tr><th style="width:24%">Fichier</th><th>Contenu</th><th style="width:20%">Densité</th></tr></thead>
     <tbody>
       <tr><td><code>front.png</code></td><td>Visuel de la face avant, fond transparent, dimensions physiques de la zone.</td><td>300&nbsp;dpi (DTF)</td></tr>
       <tr><td><code>back.png</code></td><td>Visuel du dos.</td><td>300&nbsp;dpi (DTF)</td></tr>
-      <tr><td><code>left-sleeve.png</code></td><td>Visuel de la manche gauche, si la zone est validée.</td><td>300&nbsp;dpi</td></tr>
-      <tr><td><code>right-sleeve.png</code></td><td>Visuel de la manche droite, si la zone est validée.</td><td>300&nbsp;dpi</td></tr>
-      <tr><td><code>collar.png</code></td><td>Étiquette intérieure du col, si la zone est validée.</td><td>300&nbsp;dpi</td></tr>
+      <tr><td><code>left-sleeve.png</code></td><td>Visuel de la manche gauche.</td><td>300&nbsp;dpi</td></tr>
+      <tr><td><code>right-sleeve.png</code></td><td>Visuel de la manche droite.</td><td>300&nbsp;dpi</td></tr>
+      <tr><td><code>collar.png</code></td><td>Étiquette intérieure du col (DTF).</td><td>300&nbsp;dpi</td></tr>
       <tr><td><code>wrap.png</code></td><td>Pourtour du mug.</td><td>300&nbsp;dpi</td></tr>
+      <tr><td><code>cap-front.png</code>, <code>cap-left.png</code>, <code>cap-right.png</code>, <code>cap-back.png</code>, <code>visor.png</code></td><td>Les cinq zones de la casquette. En broderie, l’atelier digitalise le PNG avant de broder.</td><td>300&nbsp;dpi</td></tr>
       <tr><td><code>fiche-production.txt</code></td><td>Fiche lisible pour WhatsApp ou email : procédé, positions, textes, tailles.</td><td>—</td></tr>
       <tr><td><code>fiche-production.json</code></td><td>Même fiche, structurée pour la traçabilité et l’atelier.</td><td>—</td></tr>
+      <tr><td><code>visuel-banner-vN.pdf</code></td><td>Banderole du Banner Studio : PDF à l’échelle, polices embarquées, en panneaux de 5&nbsp;m au-delà de la laize.</td><td>Images d’origine</td></tr>
+      <tr><td><code>fiche-production-vN.txt</code></td><td>Plan de pose de la banderole : format, finition, contraintes, images, points signalés — sans prix ni coordonnées.</td><td>—</td></tr>
     </tbody>
   </table>
 
@@ -1983,10 +2384,11 @@
     <div><b>Email</b> · store@smartvision.cg</div>
     <div><b>Site</b> · elembo.vercel.app</div>
     <div><b>Studio</b> · elembo.vercel.app/personnalisation</div>
+    <div><b>Banner Studio</b> · elembo.vercel.app/banderoles/studio</div>
     <div><b>Back-office</b> · elembo.vercel.app/admin</div>
     <div><b>Espace partenaires</b> · elembo.vercel.app/partenaire</div>
   </div>
-  <p class="fine">Guide d’utilisation Elembo · Édition du 24 novembre 2026 · Smart Vision Congo (SARLU) · Brazzaville, République du Congo.</p>
+  <p class="fine">Guide d’utilisation Elembo · Édition du 7 décembre 2026 · Smart Vision Congo (SARLU) · Brazzaville, République du Congo.</p>
 </section>
 
 </body>

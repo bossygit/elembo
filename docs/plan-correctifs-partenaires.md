@@ -1,6 +1,6 @@
 # Elembo Partners — correctifs avant les premières commandes réelles
 
-**Statut : sept blocs livrés le 3 décembre 2026 sur `fix/partenaires-bloquants`. Migrations appliquées en staging et en production le 7 décembre 2026 (§8) ; code non encore fusionné dans `main`. Correctifs de relecture du 24 décembre 2026 (§9) : migration non appliquée.**
+**Statut : sept blocs livrés le 3 décembre 2026 sur `fix/partenaires-bloquants`. Migrations appliquées en staging et en production le 7 décembre 2026 (§8) ; code fusionné dans `main` le 24 décembre 2026. Correctifs de relecture du 24 décembre 2026 (§9) : migration appliquée en production, pas encore en staging.**
 Origine : audit de sécurité et de cohérence métier du 2 décembre 2026 (commit `0ef55d0` de `main`).
 Références : `docs/elembo-partners.md` (Lot 1), `docs/plan-lot-2.md` (Lot 2, affectations).
 
@@ -340,6 +340,15 @@ modifiés, `next build` OK. SQL sur la base locale, dans des transactions annul�
 passent avec la migration, `correctifs_partenaires.sql` (§8.1) et `affectations.sql` (§9) échouent
 sans elle, et le retour arrière redonne exactement les fonctions d'origine.
 
-**Reste à faire** : appliquer cette migration en staging puis en production, **avant** de déployer
-le code (sinon l'ancienne `archiver_brouillon` retire la liste des fichiers et leurs objets restent
-dans le bucket) ; parcours sur la preview (§7, étape 4) ; fusion dans `main`.
+**Production (24/12/2026)** : sauvegarde du schéma et des données
+(`backups/schema-ogshtnmbeequefisqwcz-20261224T125608Z.sql`,
+`backups/donnees-ogshtnmbeequefisqwcz-20261224T125457Z.sql`, avec SHA-256), simulation (exactement
+cette migration), puis `supabase db push --remote=ogshtnmbeequefisqwcz`, à la demande de Smart Vision
+**sans passage préalable par le staging**, alors en pause chez Supabase. Avant l'application, les
+deux fonctions remplacées étaient identiques à celles de la base locale où les tests sont passés.
+
+**Fusion (24/12/2026)** : PR n° 3 fusionnée dans `main` à la demande de Smart Vision, sans le parcours
+sur la preview (§7, étape 4).
+
+**Reste à faire** : réactiver le staging, y appliquer la migration et y faire ce parcours avant de
+confier une première commande réelle à un atelier.

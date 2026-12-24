@@ -233,8 +233,10 @@ begin
   if exists (select 1 from public.partenaire_utilisateurs where partenaire_id = v_p and actif) then
     raise exception '9 : accès du brouillon encore actif';
   end if;
-  if exists (select 1 from public.partenaire_fichiers where partenaire_id = v_p) then
-    raise exception '9 : fichiers du brouillon encore référencés';
+  -- Les lignes restent : le serveur supprime les objets APRÈS l'archivage, puis ces lignes
+  -- (migration 20261224120000).
+  if not exists (select 1 from public.partenaire_fichiers where partenaire_id = v_p) then
+    raise exception '9 : liste des fichiers à supprimer perdue à l''archivage';
   end if;
 
   perform set_config('test.a', v_a::text, true);

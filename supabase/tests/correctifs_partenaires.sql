@@ -694,6 +694,66 @@ begin
 end;
 $$;
 
+/* ============================ relecture de la PR (migration 20261224120000) ==== */
+
+do $$
+declare
+  v_a uuid := current_setting('test.a')::uuid;
+  v_statut text;
+  v_cmd uuid;
+  v_t uuid;
+  b record;
+  v_echec boolean;
+  v_p uuid;
+begin
+  -- 8.1 Commande annulée ou en cours de remboursement : refus, même avec un motif de dérogation.
+  foreach v_statut in array array['ANNULEE', 'REMBOURSEMENT_A_TRAITER'] loop
+    v_cmd := pg_temp.commande('ELB-CORR-08-' || left(v_statut, 3), v_statut);
+    insert into public.travaux_production (commande_id, etape) values (v_cmd, 'Impression') returning id into v_t;
+    v_echec := false;
+    begin
+      perform public.proposer_affectation(
+        'TACHE_PRODUCTION', v_cmd, v_t, null, v_a, null, null, 5000, 'MANUEL',
+        jsonb_build_object('tarif_motif', 'Accord ponctuel de test', 'derogation_paiement_motif', 'Dérogation de test'),
+        '00000000-0000-4000-c000-00000000ad01', 'c-adm@exemple.invalid');
+    exception when others then v_echec := sqlerrm like 'Commande annulée%';
+    end;
+    if not v_echec then raise exception '8.1 : commande % affectée par dérogation', v_statut; end if;
+  end loop;
+
+  -- 8.2 Même refus pour une banderole.
+  select * into b from pg_temp.banderole('CORR-0802');
+  update public.commandes set statut = 'REMBOURSEMENT_A_TRAITER' where id = b.commande_id;
+  v_echec := false;
+  begin
+    perform pg_temp.proposer_banderole(b.devis_id, b.commande_id, v_a);
+  exception when others then v_echec := sqlerrm like 'Commande annulée%';
+  end;
+  if not v_echec then raise exception '8.2 : banderole d''une commande en remboursement affectée'; end if;
+
+  -- 8.3 banderole_de_tache (lue par le serveur avant l'annulation) retrouve la banderole.
+  if public.banderole_de_tache(b.tache_id) is distinct from b.devis_id or public.banderole_de_tache(v_t) is not null then
+    raise exception '8.3 : banderole de la tâche d''impression mal retrouvée';
+  end if;
+
+  -- 8.4 Purge : l'archivage laisse la liste des fichiers à supprimer.
+  insert into auth.users (id, email, email_confirmed_at, last_sign_in_at, raw_app_meta_data) values
+    ('00000000-0000-4000-c000-0000000000d2', 'c-d2@exemple.invalid', now(), now() - interval '120 days', '{}');
+  select partenaire_id into v_p from public.creer_partenaire_inscription(
+    '00000000-0000-4000-c000-0000000000d2', 'Brouillon avec fichier', '060100010');
+  insert into public.partenaire_fichiers (partenaire_id, type_fichier, chemin, type_mime, taille_octets, cree_le)
+  values (v_p, 'LOGO', v_p::text || '/logo/test.png', 'image/png', 100, now() - interval '120 days');
+  execute 'alter table public.partenaires disable trigger partenaires_maj_le';
+  update public.partenaires set maj_le = now() - interval '120 days' where id = v_p;
+  execute 'alter table public.partenaires enable trigger partenaires_maj_le';
+  perform public.archiver_brouillon(v_p, 'Purge de test');
+  if (select statut from public.partenaires where id = v_p) <> 'ARCHIVE'
+     or not exists (select 1 from public.partenaire_fichiers where partenaire_id = v_p) then
+    raise exception '8.4 : dossier non archivé, ou liste des fichiers perdue';
+  end if;
+end;
+$$;
+
 -- [blocs suivants]
 
 rollback;

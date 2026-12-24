@@ -83,6 +83,16 @@ export function commandePayee(statut: string): boolean {
   return (STATUTS_COMMANDE_PAYEE as readonly string[]).includes(statut);
 }
 
+/**
+ * Commande annulée ou en cours de remboursement : plus aucun travail ne peut être confié à un
+ * atelier, même avec une dérogation. Même liste que proposer_affectation (migration 20261224120000).
+ */
+export const STATUTS_COMMANDE_ARRETEE = ['ANNULEE', 'REMBOURSEMENT_A_TRAITER'] as const;
+
+export function commandeArretee(statut: string): boolean {
+  return (STATUTS_COMMANDE_ARRETEE as readonly string[]).includes(statut);
+}
+
 /* ------------------------------------------------------------- priorité -- */
 
 export type PrioriteAffectation = 'NORMALE' | 'URGENTE';

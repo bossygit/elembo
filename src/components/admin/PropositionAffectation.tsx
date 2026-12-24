@@ -28,6 +28,7 @@ export function PropositionAffectation({
   fichiers,
   peutCouts,
   commandePayee,
+  commandeArretee,
   peutDeroger,
 }: {
   objet: ObjetAffectation;
@@ -47,6 +48,8 @@ export function PropositionAffectation({
   peutCouts: boolean;
   /** Commande payée (statuts PAYEE → LIVREE) ; sinon, dérogation motivée de l'administration. */
   commandePayee: boolean;
+  /** Commande annulée ou en cours de remboursement : aucune affectation, même par dérogation. */
+  commandeArretee: boolean;
   peutDeroger: boolean;
 }) {
   const [partenaireId, setPartenaireId] = useState('');
@@ -66,6 +69,14 @@ export function PropositionAffectation({
     peutCouts && tarif?.prix && quantiteEffective !== null && quantiteEffective > 0
       ? calculerMontant({ modeCalcul: tarif.modeCalcul, ...tarif.prix }, quantiteEffective)
       : null;
+
+  if (commandeArretee) {
+    return (
+      <p className="mt-3 text-xs text-neutral-600 print:hidden">
+        Commande annulée ou en cours de remboursement : elle ne peut plus être confiée à un atelier.
+      </p>
+    );
+  }
 
   return (
     <form action={proposerAffectationAction} className="mt-3 rounded-lg border border-dashed border-neutral-300 bg-neutral-50/60 p-3">

@@ -21,7 +21,7 @@ import {
   supportParId,
   surfaceM2,
 } from '@/lib/grand-format/catalogue';
-import { commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
+import { commandeArretee, commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
 import { MESSAGES_SANS_ESTIMATION, type RaisonSansEstimation } from '@/lib/grand-format/estimation';
 import { modelePrincipal } from '@/lib/grand-format/modeles';
 import {
@@ -134,6 +134,7 @@ export default async function PageBanderole({
       fichiers={fichiersAffectation.map((f) => ({ id: f.id, nom: f.nom, type_fichier: f.type_fichier }))}
       peutCouts={peutCoutsAffectation}
       commandePayee={commandePayee(d.commande.statut)}
+      commandeArretee={commandeArretee(d.commande.statut)}
       peutDeroger={peut(staff.role, 'affectations.derogation_paiement')}
     />
   ) : null;

@@ -721,7 +721,8 @@ audit `AFFECTATION_FICHIER_TELECHARGE`. Tests : `affectationsNotifications.test.
 soumis et inactifs depuis plus de 90 jours, branchée dans le cron existant. Ordre strict :
 suppression des objets du bucket `partenaires`, puis archivage (`archiver_brouillon`), désactivation
 des accès et suppression des lignes de fichiers ; audit `PARTENAIRE_BROUILLON_PURGE`. La fiche
-partenaire et le compte Auth sont conservés. Tests : `partenairesPurge.test.ts`. Vérifié :
+partenaire et le compte Auth sont conservés. Tests : `partenairesPurge.test.ts`. *(Ordre inversé le
+24/12/2026 : archivage d'abord, fichiers ensuite — `plan-correctifs-partenaires.md` §9.)* Vérifié :
 `npx tsc --noEmit`, `npx vitest run` (833 tests) et `next build`.
 
 **Les cinq sous-lots du Lot 2 sont livrés en local.** La migration `0013` est appliquée en staging

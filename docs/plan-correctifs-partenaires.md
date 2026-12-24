@@ -1,6 +1,6 @@
 # Elembo Partners — correctifs avant les premières commandes réelles
 
-**Statut : sept blocs livrés le 3 décembre 2026 sur `fix/partenaires-bloquants`. Migrations appliquées en staging et en production le 7 décembre 2026 (§8) ; code non encore fusionné dans `main`.**
+**Statut : sept blocs livrés le 3 décembre 2026 sur `fix/partenaires-bloquants`. Migrations appliquées en staging et en production le 7 décembre 2026 (§8) ; code non encore fusionné dans `main`. Correctifs de relecture du 24 décembre 2026 (§9) : migration non appliquée.**
 Origine : audit de sécurité et de cohérence métier du 2 décembre 2026 (commit `0ef55d0` de `main`).
 Références : `docs/elembo-partners.md` (Lot 1), `docs/plan-lot-2.md` (Lot 2, affectations).
 
@@ -318,3 +318,28 @@ fusion, il applique déjà les nouvelles règles de la base : une commande non p
 base non dérivée y est refusée.
 
 Reste à faire : preview Vercel sur staging (parcours de l'étape 4), puis fusion dans `main`.
+
+## 9. Correctifs de relecture de la PR (24/12/2026)
+
+Trois défauts signalés par la relecture automatique de la PR n° 3, confirmés dans le code.
+Migration `20261224120000_affectations_purge_relecture.sql` + retour arrière.
+
+1. **Commande annulée affectable par dérogation.** `proposer_affectation` refuse désormais
+   `ANNULEE` et `REMBOURSEMENT_A_TRAITER`, avec ou sans motif, sous le verrou de la commande ; le
+   formulaire est remplacé par une explication (`commandeArretee`).
+2. **Imprimeur d'une banderole non prévenu.** Quand la tâche « Impression grand format » est
+   annulée, `affectationsActives({ tacheId })` relève aussi l'affectation de la banderole
+   (`banderole_de_tache`) : audit et e-mail d'annulation partent. Aucun changement en base.
+3. **Purge d'un brouillon.** Le serveur archive d'abord (inactivité revérifiée sous verrou), puis
+   supprime les objets du bucket et enfin les lignes `partenaire_fichiers`, que
+   `archiver_brouillon` ne retire plus. Une suppression interrompue est reprise au cron suivant.
+   Audit : `PARTENAIRE_BROUILLON_PURGE` (archivage), `PARTENAIRE_BROUILLON_FICHIERS` (fichiers).
+
+**Vérifications** : `tsc` OK, `vitest` 1 239 OK (32 ignorés, inchangés), ESLint OK sur les fichiers
+modifiés, `next build` OK. SQL sur la base locale, dans des transactions annulées : les six scripts
+passent avec la migration, `correctifs_partenaires.sql` (§8.1) et `affectations.sql` (§9) échouent
+sans elle, et le retour arrière redonne exactement les fonctions d'origine.
+
+**Reste à faire** : appliquer cette migration en staging puis en production, **avant** de déployer
+le code (sinon l'ancienne `archiver_brouillon` retire la liste des fichiers et leurs objets restent
+dans le bucket) ; parcours sur la preview (§7, étape 4) ; fusion dans `main`.

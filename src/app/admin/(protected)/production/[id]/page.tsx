@@ -10,7 +10,7 @@ import { aujourdhui, dateCourte, dateHeure, estUuid, fcfa, libelleEtape, taille 
 import { peut } from '@/lib/admin/permissions';
 import { STATUTS_PRODUCTION, libelleCommande, libelleProduction } from '@/lib/admin/statuts';
 import { ETAPES_GRAND_FORMAT } from '@/lib/grand-format/suivi';
-import { commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
+import { commandeArretee, commandePayee, suiviAffectations } from '@/lib/partenaires/affectations';
 import { exigerAcces } from '@/server/admin/acces';
 import {
   affectationsDeCommande,
@@ -287,6 +287,7 @@ export default async function PageDossierProduction({
                     fichiers={fichiersAffectation.map((f) => ({ id: f.id, nom: f.nom, type_fichier: f.type_fichier }))}
                     peutCouts={peutCoutsAffectation}
                     commandePayee={autorisee}
+                    commandeArretee={commandeArretee(c.statut)}
                     peutDeroger={peutDeroger}
                   />
                 );

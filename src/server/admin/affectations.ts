@@ -444,18 +444,27 @@ export async function annulerAffectation(staff: Staff, id: string, motif: string
 }
 
 /**
- * Affectations encore actives (PROPOSEE ou ACCEPTEE) d'une commande ou d'une tâche. À lire AVANT
+ * Affectations encore actives (PROPOSEE ou ACCEPTEE) d'une commande ou d'une tâche. La tâche
+ * d'impression d'une banderole est confiée par la banderole (`devis_id`, sans `tache_id`) : son
+ * affectation est comprise, comme dans annuler_affectations_tache(). À lire AVANT
  * une transition que la base peut répercuter (commande annulée ou remboursée, tâche annulée :
  * migration 20261203120000), pour prévenir ensuite l'atelier.
  */
 export async function affectationsActives(filtre: { commandeId: string } | { tacheId: string }): Promise<string[]> {
-  const [colonne, valeur] = 'commandeId' in filtre ? ['commande_id', filtre.commandeId] : ['tache_id', filtre.tacheId];
-  verifierId(valeur);
-  const { data, error } = await db()
-    .from('affectations_production')
-    .select('id')
-    .eq(colonne, valeur)
-    .in('statut', ['PROPOSEE', 'ACCEPTEE']);
+  const actives = db().from('affectations_production').select('id').in('statut', ['PROPOSEE', 'ACCEPTEE']);
+  let requete;
+  if ('commandeId' in filtre) {
+    verifierId(filtre.commandeId);
+    requete = actives.eq('commande_id', filtre.commandeId);
+  } else {
+    verifierId(filtre.tacheId);
+    const { data: banderole, error: e1 } = await db().rpc('banderole_de_tache', { p_tache_id: filtre.tacheId });
+    if (e1) throw new Error(e1.message);
+    requete = banderole
+      ? actives.or(`tache_id.eq.${filtre.tacheId},devis_id.eq.${banderole as string}`)
+      : actives.eq('tache_id', filtre.tacheId);
+  }
+  const { data, error } = await requete;
   if (error) throw new Error(error.message);
   return ((data ?? []) as { id: string }[]).map((l) => l.id);
 }

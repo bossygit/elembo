@@ -1,6 +1,6 @@
 /**
  * Lot 2.5 — purge des brouillons abandonnés.
- * Critères stricts, suppression des objets avant archivage, pas de suppression de la fiche ni
+ * Critères stricts, archivage avant suppression des objets, pas de suppression de la fiche ni
  * du compte Auth, audit et branchement dans le cron existant.
  */
 
@@ -26,14 +26,14 @@ describe('purge des brouillons partenaires', () => {
     expect(corps).toContain('make_interval');
   });
 
-  it('supprime les objets du bucket avant d’archiver et trace l’opération', () => {
-    const suppression = ENTRETIEN.indexOf('supprimerObjets(chemins)');
+  it('archive avant de supprimer les objets du bucket et trace l’opération', () => {
     const archivage = ENTRETIEN.indexOf("rpc('archiver_brouillon'");
-    expect(suppression).toBeGreaterThan(0);
-    expect(archivage).toBeGreaterThan(suppression);
+    const suppression = ENTRETIEN.indexOf('await supprimerFichiersArchives()');
+    expect(archivage).toBeGreaterThan(0);
+    expect(suppression).toBeGreaterThan(archivage);
     expect(ENTRETIEN).toContain('BUCKET_PARTENAIRES');
     expect(ENTRETIEN).toMatch(/\.remove\(lot\)/);
-    expect(ENTRETIEN).toContain("action: 'PARTENAIRE_BROUILLON_PURGE'");
+    expect(ENTRETIEN).toContain("'PARTENAIRE_BROUILLON_PURGE'");
   });
 
   it('ne supprime ni la fiche partenaire ni le compte Auth', () => {

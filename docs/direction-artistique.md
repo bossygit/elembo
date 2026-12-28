@@ -34,6 +34,9 @@ Règle de contraste : sur un aplat orange, le texte est toujours `encre`, jamais
 
 - **Entrées de page (hero)** : CSS pur (`ligne`, `animate-monte`, `animate-devoile`,
   `animate-surgit`). Aucune attente de JavaScript.
+- **Hero de l'accueil** : une scène 3D de la presse de l'atelier, posée sur une image fixe qui
+  s'affiche d'abord et qui reste seule sans WebGL, en mouvement réduit ou en économie de données.
+  Bouton de pause, arrêt hors de l'écran. Voir `hero-3d.md`.
 - **Au défilement** : un seul moteur, `src/components/motion/Mouvement.tsx`, piloté par
   attributs — `data-anim="monte" | "titre" | "image"` et `data-parallaxe="0.2"`.
   GSAP est chargé après l'hydratation ; tout est créé dans un `gsap.context()` annulé au
@@ -54,8 +57,9 @@ typographique), `Surtitre`, `Etiquette`, `BoutonLien` / `BoutonWhatsApp`, `Barre
 - **Photos** : `public/photos/` contient des photos d'illustration Pexels (voir son
   `CREDITS.md`). Les personnes ne portent pas de créations Elembo. À remplacer par une séance
   photo réelle.
-- **Maquettes** : les impressions visibles sur les t-shirts du hero et de la section atelier
-  sont posées en CSS. Elles sont légendées « maquette de démonstration ».
+- **Maquettes** : les impressions visibles sur les t-shirts de la section atelier sont posées en
+  CSS et signalées comme maquettes de démonstration. Dans le hero, les t-shirts et la presse
+  sont en 3D, légendés « Animation 3D d'illustration ».
 - **Collections** : les cinq collections sont annoncées « Bientôt ». Les textes en lingala et
   en kituba restent des emplacements `aValider` (voir `tests/univers.test.ts`).
 - **Communauté** : la section est vide par construction, avec des emplacements réservés.
@@ -64,5 +68,5 @@ typographique), `Surtitre`, `Etiquette`, `BoutonLien` / `BoutonWhatsApp`, `Barre
 
 ## Ton
 
-L'accueil tutoie (« Crée ce qui te ressemble »). Les pages de commande, de devis et d'aide
+L'accueil tutoie (« Tes idées. Notre impression. Ton identité. »). Les pages de commande, de devis et d'aide
 vouvoient encore : à harmoniser une fois le ton validé.

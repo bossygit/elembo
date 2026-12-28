@@ -1,0 +1,28 @@
+{
+  "hauteur_tapis_m": 0.115,
+  "plateau_m": 0.38,
+  "ouverture_max_deg": 37.0,
+  "A": [
+    -295.4,
+    176.1
+  ],
+  "B": [
+    -273.0,
+    43.2
+  ],
+  "AD": 130.3,
+  "DE": 117.4,
+  "BE": 218.0,
+  "angle_be_ferme_deg": 14.0,
+  "coude_deg": 24.7,
+  "triangles": {
+    "PRESSE_BATI": 5604,
+    "PRESSE_PLATEAU_BAS": 1008,
+    "PRESSE_PLATEAU_HAUT": 3668,
+    "PRESSE_MOLETTE": 1992,
+    "PRESSE_LEVIER": 3208,
+    "PRESSE_BIELLETTES": 1240,
+    "PRESSE_GAINE": 1526,
+    "PRESSE_AFFICHEUR": 2
+  }
+}

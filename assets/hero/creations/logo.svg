@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 330">
+  <!-- Création 3 : logo d'entreprise, une seule encre blanche. Logotype de la marque Elembo. -->
+  <g fill="#ffffff">
+    <text data-largeur="840" data-haut="0" font-family="Bricolage Grotesque" font-weight="800" letter-spacing="-0.035em">elembo.</text>
+    <rect x="6" y="262" width="150" height="6"/>
+    <rect x="684" y="262" width="150" height="6"/>
+    <text x="420" y="278" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="35" letter-spacing="7">CRÉÉ À BRAZZAVILLE</text>
+  </g>
+</svg>

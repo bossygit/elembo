@@ -1,135 +1,93 @@
-import Image from 'next/image';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 
+import AnimationHero from '@/components/accueil/hero/AnimationHero';
 import { ArrowRight, ArrowUpRight } from '@/components/site/Icons';
-import Sticker from '@/components/site/Sticker';
-import { baseBouton, stylesBouton } from '@/components/site/ui';
+import { baseBouton } from '@/components/site/ui';
+import { SEUIL_LARGE } from '@/lib/hero/cadrage';
 import { asset } from '@/lib/site/asset';
-import { MARQUE } from '@/lib/site/marque';
+
+const affiche = (cadre: 'large' | 'compact', largeurs: number[]) => largeurs.map((l) => `${asset(`/hero/affiche-${cadre}-${l}.webp`)} ${l}w`).join(', ');
+
+const lienSombre =
+  'group/lien inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-creme underline decoration-orange decoration-2 underline-offset-[6px] transition-colors duration-300 hover:text-orange';
 
 /**
- * Hero de l'accueil : composition éditoriale, titre géant qui chevauche la photo.
- * L'entrée est animée en CSS pur (classes `ligne`, `animate-*`) : aucune attente de
- * JavaScript, le titre — élément principal de la page — s'affiche tout de suite.
+ * Hero de l'accueil : la presse de l'atelier imprime des t-shirts l'un après l'autre.
+ *
+ * Le texte et l'affiche viennent du serveur et s'affichent sans attendre JavaScript (l'entrée du
+ * titre est en CSS pur). La scène 3D se superpose à l'affiche une fois la page chargée : voir
+ * src/components/accueil/hero et docs/superpowers/specs/2026-12-28-hero-presse-3d-design.md.
  */
 export default function Hero() {
   const delai = (ms: number) => ({ animationDelay: `${ms}ms` });
+  const ligne = (i: number) => ({ '--i': i }) as CSSProperties;
 
   return (
-    <section className="trame-sombre relative overflow-hidden bg-sable">
-      <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-4 pb-14 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-12 lg:gap-6 lg:pb-24 lg:pt-10">
-        {/* ------------------------------------------------------------ texte */}
-        <div className="relative z-20 lg:col-span-8 lg:pt-4">
-          <p className="surtitre flex items-center gap-3 text-encre animate-surgit" style={delai(60)}>
-            <span aria-hidden className="h-2 w-2 rounded-full bg-orange" />
-            {MARQUE.signature}
-          </p>
-
-          <h1 className="titre-geant mt-6 text-[clamp(3.4rem,10.4vw,9.25rem)] text-encre">
+    <section className="hero relative isolate overflow-hidden text-creme">
+      <div className="mx-auto grid w-full max-w-[90rem] lg:min-h-[clamp(36rem,calc(100svh-9.875rem),58rem)] lg:grid-rows-[3fr_1fr]">
+        <div className="relative z-10 px-4 pt-7 sm:px-8 sm:pt-12 lg:max-w-[47rem] lg:self-end lg:pt-10">
+          <h1 className="titre-geant whitespace-nowrap text-[clamp(2.7rem,12.6vw,4.9rem)] lg:text-[clamp(3.6rem,calc(8.4vw-1.45rem),6.75rem)]">
             <span className="ligne">
-              <span style={{ '--i': 0 } as React.CSSProperties}>Crée ce</span>
+              <span style={ligne(0)}>Tes idées.</span>
             </span>
             <span className="ligne">
-              <span style={{ '--i': 1 } as React.CSSProperties}>qui te</span>
-            </span>
-            <span className="ligne">
-              <span style={{ '--i': 2 } as React.CSSProperties} className="accent-serif pb-[0.08em] text-orange">
-                ressemble.
+              <span style={ligne(1)} className="accent-serif impression pb-[0.08em]">
+                Notre impression.
               </span>
             </span>
+            <span className="ligne">
+              <span style={ligne(2)}>Ton identité.</span>
+            </span>
           </h1>
-
-          <div className="mt-6 max-w-xl animate-surgit" style={delai(520)}>
-            <p className="text-lg leading-relaxed text-encre/80 sm:text-xl">
-              T-shirts, cadeaux, souvenirs, kits d’événement : sur Elembo, tes idées, tes photos
-              et tes mots deviennent des objets. Imaginé au Congo, fabriqué à Brazzaville.
+          <div className="animate-surgit" style={delai(420)}>
+            <p className="mt-4 max-w-[27rem] text-base leading-relaxed text-creme/80 sm:text-lg lg:mt-6 lg:max-w-[min(27rem,36vw)]">
+              Crée des t-shirts, des cadeaux et des souvenirs qui te ressemblent, imprimés à Brazzaville.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/personnalisation" className={`${baseBouton} ${stylesBouton.accent} px-7 py-4 text-base`}>
-                Créer mon design
-                <ArrowUpRight className="h-5 w-5 transition-transform duration-300 ease-sortie group-hover/bouton:rotate-45" />
-              </Link>
-              <Link href="#collections" className={`${baseBouton} ${stylesBouton.secondaire} px-7 py-4 text-base`}>
-                Explorer les collections
-                <ArrowRight className="h-5 w-5 transition-transform duration-300 ease-sortie group-hover/bouton:translate-x-1" />
-              </Link>
-            </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-encre/70">
-              {['Dès 1 pièce', 'Prix en FCFA', 'Paiement MTN MoMo', 'Aide sur WhatsApp'].map((point) => (
-                <li key={point} className="flex items-center gap-2">
-                  <span aria-hidden className="h-1 w-1 rounded-full bg-orange" />
-                  {point}
-                </li>
-              ))}
-            </ul>
+            <Link href="/personnalisation" className={`${baseBouton} mt-5 bg-orange px-7 py-4 text-base text-encre hover:bg-creme lg:mt-7`}>
+              Personnaliser mon t-shirt
+              <ArrowUpRight className="h-5 w-5 transition-transform duration-300 ease-sortie group-hover/bouton:rotate-45" />
+            </Link>
           </div>
         </div>
 
-        {/* ------------------------------------------------------ composition */}
-        <div className="relative z-10 mx-auto w-full max-w-md lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:mt-4 lg:max-w-none">
-          {/* Aplat orange décalé : la signature derrière la photo. */}
-          <div
-            aria-hidden
-            className="absolute -right-4 -top-4 h-2/3 w-3/4 bg-orange animate-devoile sm:-right-6 sm:-top-6"
-            style={delai(250)}
-            data-parallaxe="0.25"
-          />
+        <AnimationHero>
+          {/* Sur un écran tactile, la scène est dessinée à 1,5 point par pixel au plus (QUALITES) :
+              une affiche plus fine serait plus lourde sans rien apporter. */}
+          <picture>
+            <source media={`(min-width: ${SEUIL_LARGE}px)`} srcSet={affiche('large', [900, 1080, 1500])} sizes="(min-width: 1024px) 60vw, (min-resolution: 1.5x) 33rem, 44rem" />
+            <img
+              src={asset('/hero/affiche-compact-960.webp')}
+              srcSet={affiche('compact', [640, 960])}
+              sizes="(min-resolution: 2.5x) 50vw, (min-resolution: 1.5x) 75vw, 100vw"
+              width={960}
+              height={960}
+              fetchPriority="high"
+              alt="Presse à chaud de l’atelier. Devant elle, un t-shirt blanc tout juste imprimé : « Porte ton histoire »."
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </picture>
+        </AnimationHero>
 
-          <figure className="@container relative animate-devoile" style={delai(380)}>
-            <div className="relative aspect-[2/3] overflow-hidden bg-creme">
-              <Image
-                src={asset('/photos/portrait-tee-blanc.jpg')}
-                alt="Jeune homme portant un t-shirt blanc, avec une maquette d’impression « BZV 242 »"
-                width={1100}
-                height={1650}
-                priority
-                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 28rem, 92vw"
-                className="h-full w-full object-cover"
-              />
-              {/* Maquette de démonstration posée sur le t-shirt (pas une photo de produit réel). */}
-              <div
-                aria-hidden
-                className="absolute left-[51%] top-[41.5%] w-[30%] -translate-x-1/2 text-center mix-blend-multiply"
-              >
-                <span className="titre-geant block text-[13.5cqw] text-orange">BZV</span>
-                <span className="mt-[1cqw] block font-mono text-[3.6cqw] font-semibold tracking-[0.35em] text-encre">
-                  242
-                </span>
-                <span className="accent-serif mt-[0.5cqw] block text-[4.6cqw] text-encre">Brazza la verte</span>
-              </div>
-            </div>
-            <figcaption className="mt-2 text-[10px] uppercase tracking-[0.16em] text-encre/55">
-              Photo d’illustration · maquette de démonstration
-            </figcaption>
-          </figure>
-
-          {/* Seconde image, en chevauchement. */}
-          <Link
-            href="/univers/cadeaux"
-            className="group absolute -left-3 bottom-16 z-10 block w-[52%] -rotate-3 border-[5px] border-creme bg-creme shadow-[0_24px_50px_-24px_rgba(17,13,21,0.55)] transition-transform duration-500 ease-sortie animate-surgit hover:rotate-0 sm:-left-10 lg:-left-24"
-            style={delai(760)}
-          >
-            <span className="block overflow-hidden">
-              <Image
-                src={asset('/photos/joie-fond-orange.jpg')}
-                alt="Jeune femme riant, les mains sur le cœur, sur fond orange"
-                width={1200}
-                height={800}
-                sizes="(min-width: 1024px) 16vw, 45vw"
-                className="aspect-[3/2] w-full object-cover transition-transform duration-700 ease-sortie group-hover:scale-105"
-              />
-            </span>
-            <span className="flex items-center justify-between gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-encre">
+        <div className="relative z-10 px-4 pb-10 pt-5 animate-surgit sm:px-8 lg:max-w-[min(42rem,43vw)] lg:self-start lg:pb-8" style={delai(560)}>
+          <div className="flex flex-wrap gap-x-7 gap-y-1">
+            <Link href="#collections" className={lienSombre}>
+              Explorer les collections
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-sortie group-hover/lien:translate-x-1" />
+            </Link>
+            <Link href="/univers/cadeaux" className={lienSombre}>
               Offrir un cadeau
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
-          </Link>
-
-          <Sticker className="absolute -right-3 top-[46%] z-20 h-24 w-24 bg-encre text-creme animate-surgit sm:-right-8 sm:h-32 sm:w-32">
-            <span className="font-display text-2xl font-extrabold tracking-[-0.06em]">
-              e<span className="text-orange">.</span>
-            </span>
-          </Sticker>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-sortie group-hover/lien:translate-x-1" />
+            </Link>
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-creme/70">
+            {['Dès 1 pièce', 'Prix en FCFA', 'Paiement MTN MoMo', 'Aide sur WhatsApp'].map((point) => (
+              <li key={point} className="flex items-center gap-2">
+                <span aria-hidden className="h-1 w-1 rounded-full bg-orange" />
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

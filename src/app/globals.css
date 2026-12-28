@@ -234,6 +234,87 @@ img {
       repeating-linear-gradient(-45deg, rgb(17 13 21 / 0.06) 0 1px, transparent 1px 22px);
   }
 
+  /*
+   * Hero : la scène 3D de l'atelier. Le studio (halo graphite) est en CSS, l'affiche et le canevas
+   * sont transparents par-dessus : même image avant, pendant et sans WebGL.
+   */
+  .hero {
+    background: linear-gradient(#1f1d23, var(--color-encre));
+  }
+  .hero-scene {
+    position: relative;
+  }
+  .hero-scene::before {
+    content: "";
+    position: absolute;
+    inset: -14% -20%;
+    z-index: -1;
+    background: radial-gradient(closest-side at 54% 44%, #4b4850, rgb(75 72 80 / 0));
+  }
+  .hero-cadre {
+    position: relative;
+    aspect-ratio: 1;
+    mask-image: linear-gradient(#000 93%, transparent);
+  }
+  .hero-legende {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-inline: 1rem;
+  }
+  /* « Notre impression. » prend la chaleur de la presse pendant qu'elle est fermée. */
+  .impression {
+    color: var(--color-orange);
+    transition: color 1.2s linear;
+  }
+  .hero:has([data-hero-etat="pressage"]) .impression {
+    color: #ff8f52;
+  }
+  @media (min-width: 40rem) {
+    .hero-scene {
+      width: min(100%, 44rem);
+      margin-inline: auto;
+    }
+    .hero-cadre {
+      aspect-ratio: 1.15;
+      mask-image: linear-gradient(to right, transparent, #000 var(--fondu-gauche), #000 var(--fondu-droite), transparent), linear-gradient(#000 93%, transparent);
+      mask-composite: intersect;
+    }
+    .hero-legende {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    /* La scène occupe la droite et toute la hauteur ; elle se fond vers le texte. */
+    .hero-scene {
+      position: absolute;
+      top: 0;
+      right: max(0px, calc(50% - 60rem));
+      width: auto;
+      height: 100%;
+      aspect-ratio: 1.15;
+      max-width: 62%;
+    }
+    .hero-cadre {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+      mask-image: linear-gradient(to right, transparent, #000 var(--fondu-gauche));
+    }
+    .hero-legende {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 12%;
+      padding: 0;
+    }
+  }
+  @media (min-width: 120rem) {
+    .hero-cadre {
+      mask-image: linear-gradient(to right, transparent, #000 var(--fondu-gauche), #000 var(--fondu-droite), transparent);
+    }
+  }
+
   /* Rail horizontal tactile : défilement natif, accroche par carte, barre masquée. */
   .rail {
     display: flex;

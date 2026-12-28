@@ -160,6 +160,23 @@ export function ArrowUpRight(props: IconProps) {
   );
 }
 
+export function Pause(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <rect x="7" y="6" width="3.4" height="12" rx="1" />
+      <rect x="13.6" y="6" width="3.4" height="12" rx="1" />
+    </svg>
+  );
+}
+
+export function Lecture(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M8.5 6.4v11.2a.8.8 0 0 0 1.2.7l8.9-5.6a.8.8 0 0 0 0-1.4L9.7 5.7a.8.8 0 0 0-1.2.7Z" />
+    </svg>
+  );
+}
+
 export function Eye(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" {...props}>

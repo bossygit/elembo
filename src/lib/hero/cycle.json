@@ -1,0 +1,11 @@
+{
+  "duree": 14,
+  "etats": [
+    { "id": "arrivee", "debut": 0 },
+    { "id": "positionnement", "debut": 2.4 },
+    { "id": "pressage", "debut": 4 },
+    { "id": "revelation", "debut": 8 },
+    { "id": "presentation", "debut": 9.6 },
+    { "id": "sortie", "debut": 13 }
+  ]
+}

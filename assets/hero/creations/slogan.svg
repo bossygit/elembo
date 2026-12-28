@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 812">
+  <!-- Création 1 : slogan typographique noir. Les textes « data-largeur » sont mis à l'échelle, sans déformation. -->
+  <g fill="#141216">
+    <text data-largeur="840" data-haut="0" font-family="Anton">PORTE</text>
+    <text x="-8" y="516" font-family="DM Serif Display" font-style="italic" font-size="262" letter-spacing="-6">ton</text>
+    <g transform="translate(610 432)">
+      <rect x="-222" y="-7" width="300" height="14"/>
+      <path d="M74 -58 L196 0 L74 58 L102 0 Z"/>
+    </g>
+    <text data-largeur="840" data-bas="812" font-family="Anton">HISTOIRE</text>
+  </g>
+</svg>

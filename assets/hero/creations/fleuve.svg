@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1060">
+  <!-- Création 4 : estampe en trois encres pour textile beige. Le beige du tissu est la quatrième couleur. -->
+  <defs>
+    <mask id="reserve">
+      <rect x="-20" y="-20" width="880" height="1100" fill="#fff"/>
+      <g stroke="#000" stroke-linecap="round" fill="none">
+        <path d="M-20 420 H860" stroke-width="5"/><path d="M-20 462 H860" stroke-width="8"/><path d="M-20 506 H860" stroke-width="11"/>
+        <path d="M-20 552 H860" stroke-width="15"/><path d="M-20 600 H860" stroke-width="19"/><path d="M-20 650 H860" stroke-width="23"/>
+      </g>
+      <!-- Réserve autour de la pirogue et du piroguier -->
+      <path d="M40 652 C200 716 640 716 806 640 C780 742 660 776 430 776 C200 776 80 744 40 652 Z" stroke="#000" stroke-width="26" stroke-linejoin="round" fill="#000"/>
+      <path d="M470 420 C448 430 440 470 446 520 L436 700 L540 700 L520 520 C530 470 520 430 500 420 Z" stroke="#000" stroke-width="22" fill="#000"/>
+      <circle cx="488" cy="386" r="46" fill="#000"/>
+      <path d="M612 250 L392 930" stroke="#000" stroke-width="28"/>
+    </mask>
+  </defs>
+  <circle cx="420" cy="372" r="352" fill="#cf4a27" mask="url(#reserve)"/>
+  <!-- Oiseaux -->
+  <g fill="none" stroke="#1d1915" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M196 206 q26 -26 46 0 q24 -26 50 -4"/><path d="M286 142 q18 -18 32 0 q17 -18 35 -3"/><path d="M120 292 q16 -16 28 0 q15 -16 31 -2"/>
+  </g>
+  <!-- Piroguier -->
+  <g fill="#1d1915">
+    <path d="M40 652 C200 716 640 716 806 640 C780 742 660 776 430 776 C200 776 80 744 40 652 Z"/>
+    <circle cx="488" cy="386" r="34"/>
+    <path d="M452 366 C470 338 514 340 526 372 L540 380 L446 384 Z"/>
+    <path d="M462 430 C452 470 456 540 450 600 L444 704 L478 704 L490 600 L500 704 L536 704 L524 590 C528 530 528 470 516 432 C500 420 478 420 462 430 Z"/>
+    <path d="M512 438 C552 436 566 404 566 372 L580 378 C586 424 566 470 520 480 Z"/>
+    <path d="M466 440 C470 486 496 516 536 520 L534 540 C486 540 452 508 448 456 Z"/>
+    <path d="M606 248 L618 252 L398 932 L386 928 Z"/>
+  </g>
+  <path d="M96 690 C260 734 620 734 752 676" fill="none" stroke="#e39a2b" stroke-width="11" stroke-linecap="round" stroke-dasharray="26 22"/>
+  <!-- Eau -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#e39a2b" stroke-width="16">
+      <path d="M40 812 q47.5 -26 95 0 t95 0 t95 0 t95 0 t95 0 t95 0 t95 0 t95 0"/>
+      <path d="M135 888 q47.5 -26 95 0 t95 0 t95 0 t95 0 t95 0 t95 0"/>
+    </g>
+    <g stroke="#1d1915" stroke-width="13">
+      <path d="M88 850 q47.5 -26 95 0 t95 0 t95 0 t95 0 t95 0 t95 0 t95 0"/>
+      <path d="M230 926 q47.5 -26 95 0 t95 0 t95 0 t95 0"/>
+    </g>
+  </g>
+  <g fill="#1d1915" text-anchor="middle">
+    <text x="420" y="1040" font-family="DM Serif Display" font-style="italic" font-size="92" letter-spacing="-1">le fleuve</text>
+  </g>
+</svg>
